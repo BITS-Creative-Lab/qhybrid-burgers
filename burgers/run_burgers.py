@@ -77,7 +77,14 @@ def ramp_burgers(limits, max_s, nus=(0.1, 0.01, 0.001), n_start=64, n_cap=4096, 
     return out, "reached cap"
 
 
-def ramp_qubits(limits, max_s, use_gpu=True):
+def _pool(xp):
+    return xp.get_default_memory_pool() if hasattr(xp, "get_default_memory_pool") else None
+
+
+def ramp_qubits(limits, max_s, use_gpu=True, push=False, step=1):
+    """Ramp a statevector one qubit at a time. On GPU the real peak memory is measured
+    and used to predict the next step (each qubit doubles it). An out-of-memory error
+    is caught and reported as a stop reason instead of crashing the run."""
     xp, dev = np, "cpu"
     cap = limits.get("max_qubits_cpu", 20)
     budget = limits.get("ram_budget_bytes", 2**30)
@@ -87,24 +94,39 @@ def ramp_qubits(limits, max_s, use_gpu=True):
             dev, cap, budget = "gpu-cupy", limits["max_qubits_gpu"], max(limits["gpu_budget_bytes"])
     except ImportError:
         xp = np
-    out, t0 = [], time.time()
-    for q in range(8, cap + 1, 2):
-        need = (2 ** q) * 8 * 3
+    if push:
+        cap = max(cap, 34)
+    out, t0, measured = [], time.time(), 0
+    pool = _pool(xp) if dev != "cpu" else None
+    for q in range(8, cap + 1, step):
+        need = max((2 ** q) * 8 * 3, 2 * measured)
         why = guard(budget, need, t0, max_s, out[-1]["seconds"] if out else 0.0)
         if why:
             return out, dev, why
         t1 = time.time()
-        psi = xp.zeros(2 ** q, dtype=xp.complex64)
-        psi[0] = 1
-        h = 1 / np.sqrt(2)
-        for target in range(q):  # Hadamard on every qubit
-            v = psi.reshape(2 ** (q - target - 1), 2, 2 ** target)
-            a, b = v[:, 0, :].copy(), v[:, 1, :].copy()
-            v[:, 0, :], v[:, 1, :] = h * (a + b), h * (a - b)
-        norm = float(xp.sum(xp.abs(psi) ** 2))
-        assert abs(norm - 1) < 1e-3
-        out.append({"qubits": q, "seconds": round(time.time() - t1, 3), "bytes": need})
-        del psi
+        try:
+            psi = xp.zeros(2 ** q, dtype=xp.complex64)
+            psi[0] = 1
+            h = 1 / np.sqrt(2)
+            for target in range(q):  # Hadamard on every qubit
+                v = psi.reshape(2 ** (q - target - 1), 2, 2 ** target)
+                a, b = v[:, 0, :].copy(), v[:, 1, :].copy()
+                v[:, 0, :], v[:, 1, :] = h * (a + b), h * (a - b)
+            norm = float(xp.sum(xp.abs(psi) ** 2))
+            assert abs(norm - 1) < 1e-3
+            rec = {"qubits": q, "seconds": round(time.time() - t1, 3), "bytes": need}
+            if pool is not None:
+                measured = int(pool.total_bytes())
+                rec["measured_peak_bytes"] = measured
+            out.append(rec)
+            del psi, a, b, v
+        except MemoryError:
+            psi = a = b = v = None
+            if pool is not None:
+                pool.free_all_blocks()
+            return out, dev, f"out of memory (caught) at {q} qubits"
+        if pool is not None:
+            pool.free_all_blocks()
     return out, dev, "reached cap"
 
 
@@ -113,6 +135,7 @@ def main():
     ap.add_argument("--mode", choices=["probe", "ramp"], default="ramp")
     ap.add_argument("--safe-fraction", type=float, default=0.6)
     ap.add_argument("--max-minutes", type=float, default=10)
+    ap.add_argument("--push-to-limit", action="store_true", help="raise the qubit cap so a real guard ends the run")
     ap.add_argument("--out", default="results")
     a = ap.parse_args()
     specs = probe(a.safe_fraction)
@@ -121,7 +144,7 @@ def main():
     if a.mode == "ramp":
         s = a.max_minutes * 60
         rep["burgers"], rep["burgers_stop"] = ramp_burgers(specs["limits"], s / 2)
-        rep["qubits"], rep["qubit_device"], rep["qubits_stop"] = ramp_qubits(specs["limits"], s / 2)
+        rep["qubits"], rep["qubit_device"], rep["qubits_stop"] = ramp_qubits(specs["limits"], s / 2, push=a.push_to_limit)
         print("Burgers stopped:", rep["burgers_stop"], "| largest grid:", rep["burgers"][-1]["grid"] if rep["burgers"] else None)
         print("Qubits stopped:", rep["qubits_stop"], "| largest:", rep["qubits"][-1]["qubits"] if rep["qubits"] else None)
     os.makedirs(a.out, exist_ok=True)

@@ -59,6 +59,42 @@ class Guards(unittest.TestCase):
         self.assertEqual(out[-1]["qubits"], 20)
 
 
+class QubitRamp(unittest.TestCase):
+    def test_steps_one_qubit(self):
+        out = rb.ramp_qubits(LIM, 20)[0]
+        self.assertEqual([r["qubits"] for r in out][:3], [8, 9, 10])
+
+    def test_push_to_limit_ends_on_a_real_guard(self):
+        small = {"ram_budget_bytes": 200 * 2**20, "max_qubits_cpu": 20}
+        out, dev, why = rb.ramp_qubits(small, 60, push=True)
+        self.assertEqual(why, "memory budget")
+        self.assertGreater(out[-1]["qubits"], 20)
+
+    def test_gpu_path_measures_peak_and_frees_pool(self):
+        import types
+        class Pool:
+            hold = 0; freed = 0
+            def total_bytes(s): return s.hold
+            def free_all_blocks(s): s.freed += 1; s.hold = 0
+        pool = Pool()
+        fake = types.ModuleType("cupy")
+        def zeros(n, dtype=None):
+            pool.hold = int(n) * 80
+            return np.zeros(n, dtype=dtype)
+        fake.zeros, fake.complex64 = zeros, np.complex64
+        fake.abs, fake.sum = np.abs, np.sum
+        fake.get_default_memory_pool = lambda: pool
+        sys.modules["cupy"] = fake
+        try:
+            lim = {"max_qubits_gpu": 14, "gpu_budget_bytes": [2**30], "ram_budget_bytes": 2**30}
+            out, dev, why = rb.ramp_qubits(lim, 30)
+        finally:
+            del sys.modules["cupy"]
+        self.assertEqual(dev, "gpu-cupy")
+        self.assertIn("measured_peak_bytes", out[-1])
+        self.assertGreaterEqual(pool.freed, len(out))
+
+
 class Probe(unittest.TestCase):
     def test_probe_keys(self):
         p = hp.probe()
@@ -88,7 +124,8 @@ if sys.argv[1] == "unguarded":
     rb.guard = lambda *a, **k: None
     lim["max_qubits_cpu"] = 30
 try:
-    print("OK", rb.ramp_qubits(lim, 20)[0][-1]["qubits"])
+    out, dev, why = rb.ramp_qubits(lim, 20)
+    print("OK", out[-1]["qubits"], why)
 except MemoryError:
     print("CRASH")
 """
@@ -101,8 +138,10 @@ except MemoryError:
     def test_guard_prevents_crash_under_hard_limit(self):
         self.assertTrue(self.run_mode("guarded").startswith("OK"))
 
-    def test_without_guard_crashes_under_hard_limit(self):
-        self.assertEqual(self.run_mode("unguarded"), "CRASH")
+    def test_without_guard_oom_is_caught_not_crash(self):
+        res = self.run_mode("unguarded")
+        self.assertIn("out of memory (caught)", res)
+        self.assertNotEqual(res, "CRASH")
 
 
 if __name__ == "__main__":
