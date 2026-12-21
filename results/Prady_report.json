@@ -1,0 +1,162 @@
+{
+  "specs": {
+    "host": "Prady",
+    "os": "Windows-11-10.0.28000-SP0",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "ram_total_bytes": 34070192128,
+    "ram_available_bytes": 9222864896,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_bytes": 8585216000,
+        "free_bytes": 7451181056,
+        "backend": "cuda"
+      }
+    ],
+    "limits": {
+      "cpu_threads": 24,
+      "ram_budget_bytes": 5533718937,
+      "max_qubits_cpu": 27,
+      "gpu_budget_bytes": [
+        4470708633
+      ],
+      "max_qubits_gpu": 27
+    },
+    "safe_fraction": 0.6
+  },
+  "burgers": [
+    {
+      "grid": 64,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.042,
+      "est_bytes": 491520
+    },
+    {
+      "grid": 128,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.046,
+      "est_bytes": 983040
+    },
+    {
+      "grid": 256,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.079,
+      "est_bytes": 1966080
+    },
+    {
+      "grid": 512,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.134,
+      "est_bytes": 3932160
+    },
+    {
+      "grid": 1024,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.422,
+      "est_bytes": 7864320
+    },
+    {
+      "grid": 2048,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 1.948,
+      "est_bytes": 15728640
+    },
+    {
+      "grid": 4096,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 22.547,
+      "est_bytes": 31457280
+    }
+  ],
+  "burgers_stop": "reached cap",
+  "qubits": [
+    {
+      "qubits": 8,
+      "seconds": 0.971,
+      "bytes": 6144
+    },
+    {
+      "qubits": 10,
+      "seconds": 0.002,
+      "bytes": 24576
+    },
+    {
+      "qubits": 12,
+      "seconds": 0.004,
+      "bytes": 98304
+    },
+    {
+      "qubits": 14,
+      "seconds": 0.003,
+      "bytes": 393216
+    },
+    {
+      "qubits": 16,
+      "seconds": 0.004,
+      "bytes": 1572864
+    },
+    {
+      "qubits": 18,
+      "seconds": 0.015,
+      "bytes": 6291456
+    },
+    {
+      "qubits": 20,
+      "seconds": 0.089,
+      "bytes": 25165824
+    },
+    {
+      "qubits": 22,
+      "seconds": 0.474,
+      "bytes": 100663296
+    },
+    {
+      "qubits": 24,
+      "seconds": 0.165,
+      "bytes": 402653184
+    },
+    {
+      "qubits": 26,
+      "seconds": 0.69,
+      "bytes": 1610612736
+    }
+  ],
+  "qubit_device": "gpu-cupy",
+  "qubits_stop": "reached cap"
+}

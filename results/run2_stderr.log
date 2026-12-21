@@ -1,0 +1,31 @@
+Traceback (most recent call last):
+  File "C:\Users\prady\Documents\Creativelab\qhybrid-burgers\burgers\run_burgers.py", line 135, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\prady\Documents\Creativelab\qhybrid-burgers\burgers\run_burgers.py", line 124, in main
+    rep["qubits"], rep["qubit_device"], rep["qubits_stop"] = ramp_qubits(specs["limits"], s / 2)
+                                                             ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prady\Documents\Creativelab\qhybrid-burgers\burgers\run_burgers.py", line 98, in ramp_qubits
+    psi[0] = 1
+    ~~~^^^
+  File "cupy/_core/core.pyx", line 1915, in cupy._core.core._ndarray_base.__setitem__
+  File "cupy/_core/_routines_indexing.pyx", line 77, in cupy._core._routines_indexing._ndarray_setitem
+  File "cupy/_core/_routines_indexing.pyx", line 1096, in cupy._core._routines_indexing._scatter_op
+  File "cupy/_core/core.pyx", line 1017, in cupy._core.core._ndarray_base.fill
+  File "cupy/_core/_kernel.pyx", line 1337, in cupy._core._kernel.ElementwiseKernel.__call__
+  File "cupy/_core/_kernel.pyx", line 1362, in cupy._core._kernel.ElementwiseKernel._get_elementwise_kernel
+  File "cupy/_util.pyx", line 74, in cupy._util.memoize.decorator.ret
+  File "cupy/_core/_kernel.pyx", line 1040, in cupy._core._kernel._get_elementwise_kernel
+  File "cupy/_core/_kernel.pyx", line 115, in cupy._core._kernel._get_simple_elementwise_kernel_from_code
+  File "cupy/_core/core.pyx", line 2644, in cupy._core.core.compile_with_cache
+  File "C:\Users\prady\Documents\Creativelab\qhybrid-burgers\.venv\Lib\site-packages\cupy\cuda\compiler.py", line 655, in _compile_module_with_cache
+    return _compile_with_cache_cuda(
+        source, options, arch, backend,
+    ...<2 lines>...
+        use_bundled_headers=use_bundled_headers,
+        use_toolkit_headers=use_toolkit_headers)
+  File "C:\Users\prady\Documents\Creativelab\qhybrid-burgers\.venv\Lib\site-packages\cupy\cuda\compiler.py", line 688, in _compile_with_cache_cuda
+    options = _core.add_runtime_include_dirs(options)
+  File "cupy/_core/core.pyx", line 2592, in cupy._core.core.add_runtime_include_dirs
+  File "cupy/_core/core.pyx", line 2603, in cupy._core.core.add_runtime_include_dirs
+RuntimeError: Failed to find CUDA headers. Please install CUDA toolkit headers (e.g., pip install cupy-cuda12x[ctk]) or specify CUDA_PATH environment variable.
