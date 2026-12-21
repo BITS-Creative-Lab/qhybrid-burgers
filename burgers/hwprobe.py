@@ -2,7 +2,48 @@
 import os, platform, shutil, subprocess, math
 
 
-def _ram():
+def _read_int(path):
+    try:
+        with open(path) as f:
+            v = f.read().strip()
+        return None if v in ("max", "") else int(v)
+    except Exception:
+        return None
+
+
+def _process_cap():
+    """Hard limits that the OS free-RAM figure ignores: cgroup (containers) and RLIMIT_AS.
+    Returns (limit_bytes, remaining_bytes) or None if no limit applies."""
+    best = None
+
+    def add(limit, used):
+        nonlocal best
+        if limit is None or limit >= 2**60:
+            return
+        rem = max(0, limit - (used or 0))
+        if best is None or rem < best[1]:
+            best = (limit, rem)
+
+    add(_read_int("/sys/fs/cgroup/memory.max"), _read_int("/sys/fs/cgroup/memory.current"))
+    add(_read_int("/sys/fs/cgroup/memory/memory.limit_in_bytes"),
+        _read_int("/sys/fs/cgroup/memory/memory.usage_in_bytes"))
+    try:
+        import resource
+        soft = resource.getrlimit(resource.RLIMIT_AS)[0]
+        if soft != resource.RLIM_INFINITY:
+            vms = None
+            try:
+                with open("/proc/self/statm") as f:
+                    vms = int(f.read().split()[0]) * resource.getpagesize()
+            except Exception:
+                pass
+            add(soft, vms)
+    except Exception:
+        pass
+    return best
+
+
+def _ram_system():
     try:
         import psutil
         vm = psutil.virtual_memory()
@@ -31,6 +72,17 @@ def _ram():
         ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s))
         return int(s.tp), int(s.ap)
     return None, None
+
+
+def _ram():
+    total, avail = _ram_system()
+    cap = _process_cap()
+    if cap is not None and total is not None:
+        total = min(total, cap[0])
+        avail = min(avail, cap[1])
+    elif cap is not None:
+        total, avail = cap
+    return total, avail
 
 
 def ram_available():

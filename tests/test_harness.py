@@ -1,0 +1,109 @@
+"""Run: python -m unittest discover -s tests -v   (from the repo root)"""
+import os, subprocess, sys, tempfile, unittest
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "burgers"))
+import hwprobe as hp
+import run_burgers as rb
+
+LIM = {"ram_budget_bytes": 4 * 2**30, "max_qubits_cpu": 20}
+
+
+class Solver(unittest.TestCase):
+    def test_mean_conserved_and_energy_decays(self):
+        u0, uT = rb.burgers_batch(0.05, 256, 8, t_end=0.5)
+        self.assertLess(np.abs(u0.mean(1) - uT.mean(1)).max(), 1e-10)
+        self.assertTrue(((uT**2).sum(1) < (u0**2).sum(1)).all())
+
+    def test_grid_convergence(self):
+        ref = rb.burgers_batch(0.05, 512, 4, t_end=0.5)[1]
+        e = [np.abs(rb.burgers_batch(0.05, n, 4, t_end=0.5)[1] - ref[:, ::512 // n]).max() for n in (64, 128, 256)]
+        self.assertTrue(e[0] > e[1] > e[2])
+        self.assertLess(e[2], 1e-4)
+
+    def test_finite_across_regimes(self):
+        for n in (64, 256, 1024):
+            for nu in (1.0, 0.1, 0.01, 0.001, 0.0001):
+                self.assertTrue(np.isfinite(rb.burgers_batch(nu, n, 2, t_end=0.2, dt=2e-3)[1]).all(), (n, nu))
+
+    def test_deterministic(self):
+        a = rb.burgers_batch(0.01, 128, 4, t_end=0.2)[1]
+        self.assertTrue(np.array_equal(a, rb.burgers_batch(0.01, 128, 4, t_end=0.2)[1]))
+
+
+class Guards(unittest.TestCase):
+    def test_memory_budget(self):
+        self.assertEqual(rb.ramp_burgers({"ram_budget_bytes": 1000}, 10)[1], "memory budget")
+
+    def test_time_budget(self):
+        self.assertIn("time budget", rb.ramp_burgers(LIM, 0.0)[1])
+
+    def test_free_ram_low(self):
+        orig, rb.ram_available = rb.ram_available, lambda: 10_000
+        try:
+            self.assertEqual(rb.ramp_burgers(LIM, 10)[1], "free RAM low")
+        finally:
+            rb.ram_available = orig
+
+    def test_gpu_temperature(self):
+        orig, rb.gpu_temp_c = rb.gpu_temp_c, lambda: 90
+        try:
+            self.assertEqual(rb.ramp_burgers(LIM, 10)[1], "GPU temp 90C")
+            self.assertEqual(rb.ramp_qubits(LIM, 10)[2], "GPU temp 90C")
+        finally:
+            rb.gpu_temp_c = orig
+
+    def test_qubit_ramp_runs(self):
+        out, dev, why = rb.ramp_qubits(LIM, 20)
+        self.assertEqual(dev, "cpu")
+        self.assertEqual(out[-1]["qubits"], 20)
+
+
+class Probe(unittest.TestCase):
+    def test_probe_keys(self):
+        p = hp.probe()
+        self.assertIn("limits", p)
+        self.assertGreaterEqual(p["limits"]["cpu_threads"], 1)
+
+    def test_unknown_ram_falls_back(self):
+        orig = hp._ram
+        hp._ram = lambda: (None, None)
+        try:
+            lim = hp.probe()["limits"]
+            self.assertNotIn("ram_budget_bytes", lim)
+            self.assertTrue(len(rb.ramp_burgers(lim, 0.5)[0]) >= 1)
+        finally:
+            hp._ram = orig
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "RLIMIT_AS test is Linux-only")
+class HardLimit(unittest.TestCase):
+    CODE = """
+import resource, sys
+resource.setrlimit(resource.RLIMIT_AS, (int(sys.argv[2]) * 2**20,) * 2)
+sys.path.insert(0, sys.argv[3])
+import run_burgers as rb, hwprobe as hp
+lim = hp.probe()["limits"]
+if sys.argv[1] == "unguarded":
+    rb.guard = lambda *a, **k: None
+    lim["max_qubits_cpu"] = 30
+try:
+    print("OK", rb.ramp_qubits(lim, 20)[0][-1]["qubits"])
+except MemoryError:
+    print("CRASH")
+"""
+
+    def run_mode(self, mode):
+        d = os.path.join(os.path.dirname(__file__), "..", "burgers")
+        return subprocess.run([sys.executable, "-c", self.CODE, mode, "900", d],
+                              capture_output=True, text=True, timeout=120).stdout.strip()
+
+    def test_guard_prevents_crash_under_hard_limit(self):
+        self.assertTrue(self.run_mode("guarded").startswith("OK"))
+
+    def test_without_guard_crashes_under_hard_limit(self):
+        self.assertEqual(self.run_mode("unguarded"), "CRASH")
+
+
+if __name__ == "__main__":
+    unittest.main()
