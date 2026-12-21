@@ -1,0 +1,27 @@
+{
+  "cmd": [
+    ".\\.venv\\Scripts\\python.exe",
+    "burgers\\run_burgers.py",
+    "--mode",
+    "ramp",
+    "--max-minutes",
+    "6",
+    "--push-to-limit",
+    "--out",
+    "results"
+  ],
+  "returncode": 0,
+  "elapsed_s": 33.89,
+  "samples": 62,
+  "killed_by_monitor": null,
+  "ram_total_bytes": 34070192128,
+  "min_available_bytes": 10903760896,
+  "min_available_pct": 32.0,
+  "peak_gpu_temp_c": 40.25,
+  "peak_vram_used_mib": {
+    "0": 2996.0
+  },
+  "vram_total_mib": {
+    "0": 8188.0
+  }
+}
