@@ -1,0 +1,207 @@
+{
+  "specs": {
+    "host": "Prady",
+    "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+    "cpu": "x86_64",
+    "ram_total_bytes": 12543868928,
+    "ram_available_bytes": 11851997184,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_bytes": 8585740288,
+        "free_bytes": 8243904512,
+        "backend": "nvidia-smi"
+      }
+    ],
+    "limits": {
+      "cpu_threads": 12,
+      "ram_budget_bytes": 7111198310,
+      "max_qubits_cpu": 28,
+      "gpu_budget_bytes": [
+        4946342707
+      ],
+      "max_qubits_gpu": 27
+    },
+    "safe_fraction": 0.6
+  },
+  "burgers": [
+    {
+      "grid": 64,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.036,
+      "est_bytes": 491520
+    },
+    {
+      "grid": 128,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.041,
+      "est_bytes": 983040
+    },
+    {
+      "grid": 256,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.068,
+      "est_bytes": 1966080
+    },
+    {
+      "grid": 512,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.138,
+      "est_bytes": 3932160
+    },
+    {
+      "grid": 1024,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.697,
+      "est_bytes": 7864320
+    },
+    {
+      "grid": 2048,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 2.423,
+      "est_bytes": 15728640
+    },
+    {
+      "grid": 4096,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 12.397,
+      "est_bytes": 31457280
+    }
+  ],
+  "burgers_stop": "reached cap",
+  "qubits": [
+    {
+      "qubits": 8,
+      "seconds": 0.0,
+      "bytes": 6144
+    },
+    {
+      "qubits": 9,
+      "seconds": 0.0,
+      "bytes": 12288
+    },
+    {
+      "qubits": 10,
+      "seconds": 0.0,
+      "bytes": 24576
+    },
+    {
+      "qubits": 11,
+      "seconds": 0.0,
+      "bytes": 49152
+    },
+    {
+      "qubits": 12,
+      "seconds": 0.0,
+      "bytes": 98304
+    },
+    {
+      "qubits": 13,
+      "seconds": 0.0,
+      "bytes": 196608
+    },
+    {
+      "qubits": 14,
+      "seconds": 0.001,
+      "bytes": 393216
+    },
+    {
+      "qubits": 15,
+      "seconds": 0.001,
+      "bytes": 786432
+    },
+    {
+      "qubits": 16,
+      "seconds": 0.003,
+      "bytes": 1572864
+    },
+    {
+      "qubits": 17,
+      "seconds": 0.013,
+      "bytes": 3145728
+    },
+    {
+      "qubits": 18,
+      "seconds": 0.033,
+      "bytes": 6291456
+    },
+    {
+      "qubits": 19,
+      "seconds": 0.072,
+      "bytes": 12582912
+    },
+    {
+      "qubits": 20,
+      "seconds": 0.165,
+      "bytes": 25165824
+    },
+    {
+      "qubits": 21,
+      "seconds": 0.342,
+      "bytes": 50331648
+    },
+    {
+      "qubits": 22,
+      "seconds": 0.671,
+      "bytes": 100663296
+    },
+    {
+      "qubits": 23,
+      "seconds": -0.444,
+      "bytes": 201326592
+    },
+    {
+      "qubits": 24,
+      "seconds": 3.038,
+      "bytes": 402653184
+    },
+    {
+      "qubits": 25,
+      "seconds": 6.587,
+      "bytes": 805306368
+    },
+    {
+      "qubits": 26,
+      "seconds": 14.369,
+      "bytes": 1610612736
+    }
+  ],
+  "qubit_device": "cpu",
+  "qubits_stop": "time budget (predicted next step too long)"
+}

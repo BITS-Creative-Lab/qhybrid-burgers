@@ -1,0 +1,232 @@
+{
+  "specs": {
+    "host": "Prady",
+    "os": "Windows-11-10.0.28000-SP0",
+    "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "ram_total_bytes": 34070192128,
+    "ram_available_bytes": 22932750336,
+    "gpus": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "total_bytes": 8585216000,
+        "free_bytes": 7451181056,
+        "backend": "cuda"
+      }
+    ],
+    "limits": {
+      "cpu_threads": 24,
+      "ram_budget_bytes": 21098130309,
+      "max_qubits_cpu": 29,
+      "gpu_budget_bytes": [
+        6855086571
+      ],
+      "max_qubits_gpu": 28
+    },
+    "safe_fraction": 0.92
+  },
+  "burgers": [
+    {
+      "grid": 64,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.041,
+      "est_bytes": 491520
+    },
+    {
+      "grid": 128,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.047,
+      "est_bytes": 983040
+    },
+    {
+      "grid": 256,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.072,
+      "est_bytes": 1966080
+    },
+    {
+      "grid": 512,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.134,
+      "est_bytes": 3932160
+    },
+    {
+      "grid": 1024,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 0.43,
+      "est_bytes": 7864320
+    },
+    {
+      "grid": 2048,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 1.853,
+      "est_bytes": 15728640
+    },
+    {
+      "grid": 4096,
+      "batch": 16,
+      "viscosities": [
+        0.1,
+        0.01,
+        0.001
+      ],
+      "seconds": 27.183,
+      "est_bytes": 31457280
+    }
+  ],
+  "burgers_stop": "reached cap",
+  "qubits": [
+    {
+      "qubits": 8,
+      "seconds": 0.097,
+      "bytes": 6144,
+      "measured_peak_bytes": 11264
+    },
+    {
+      "qubits": 9,
+      "seconds": 0.002,
+      "bytes": 22528,
+      "measured_peak_bytes": 22528
+    },
+    {
+      "qubits": 10,
+      "seconds": 0.003,
+      "bytes": 45056,
+      "measured_peak_bytes": 45056
+    },
+    {
+      "qubits": 11,
+      "seconds": 0.003,
+      "bytes": 90112,
+      "measured_peak_bytes": 90112
+    },
+    {
+      "qubits": 12,
+      "seconds": 0.003,
+      "bytes": 180224,
+      "measured_peak_bytes": 180224
+    },
+    {
+      "qubits": 13,
+      "seconds": 0.004,
+      "bytes": 360448,
+      "measured_peak_bytes": 360448
+    },
+    {
+      "qubits": 14,
+      "seconds": 0.003,
+      "bytes": 720896,
+      "measured_peak_bytes": 720896
+    },
+    {
+      "qubits": 15,
+      "seconds": 0.004,
+      "bytes": 1441792,
+      "measured_peak_bytes": 1441792
+    },
+    {
+      "qubits": 16,
+      "seconds": 0.005,
+      "bytes": 2883584,
+      "measured_peak_bytes": 2883584
+    },
+    {
+      "qubits": 17,
+      "seconds": 0.006,
+      "bytes": 5767168,
+      "measured_peak_bytes": 5767168
+    },
+    {
+      "qubits": 18,
+      "seconds": 0.011,
+      "bytes": 11534336,
+      "measured_peak_bytes": 11534336
+    },
+    {
+      "qubits": 19,
+      "seconds": 0.022,
+      "bytes": 23068672,
+      "measured_peak_bytes": 23068672
+    },
+    {
+      "qubits": 20,
+      "seconds": 0.087,
+      "bytes": 46137344,
+      "measured_peak_bytes": 46137344
+    },
+    {
+      "qubits": 21,
+      "seconds": 0.365,
+      "bytes": 92274688,
+      "measured_peak_bytes": 92274688
+    },
+    {
+      "qubits": 22,
+      "seconds": 0.037,
+      "bytes": 184549376,
+      "measured_peak_bytes": 184549376
+    },
+    {
+      "qubits": 23,
+      "seconds": 0.079,
+      "bytes": 369098752,
+      "measured_peak_bytes": 369098752
+    },
+    {
+      "qubits": 24,
+      "seconds": 0.164,
+      "bytes": 738197504,
+      "measured_peak_bytes": 738197504
+    },
+    {
+      "qubits": 25,
+      "seconds": 0.332,
+      "bytes": 1476395008,
+      "measured_peak_bytes": 1476395008
+    },
+    {
+      "qubits": 26,
+      "seconds": 0.69,
+      "bytes": 2952790016,
+      "measured_peak_bytes": 2952790016
+    },
+    {
+      "qubits": 27,
+      "seconds": 1.428,
+      "bytes": 5905580032,
+      "measured_peak_bytes": 5905580032
+    }
+  ],
+  "qubit_device": "gpu-cupy",
+  "qubits_stop": "memory budget"
+}
