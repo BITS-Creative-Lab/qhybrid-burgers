@@ -1,0 +1,3 @@
+numpy
+psutil
+# optional: torch (GPU detection), cupy (GPU statevector ramp)
