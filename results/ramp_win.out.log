@@ -1,0 +1,29 @@
+{
+  "host": "Prady",
+  "os": "Windows-11-10.0.28000-SP0",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "ram_total_bytes": 34070192128,
+  "ram_available_bytes": 15077568512,
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "total_bytes": 8585216000,
+      "free_bytes": 7451181056,
+      "backend": "cuda"
+    }
+  ],
+  "limits": {
+    "cpu_threads": 24,
+    "ram_budget_bytes": 12815933235,
+    "max_qubits_cpu": 28,
+    "gpu_budget_bytes": [
+      6333503897
+    ],
+    "max_qubits_gpu": 27
+  },
+  "safe_fraction": 0.85
+}
+Burgers stopped: reached cap | largest grid: 4096
+Qubits stopped: memory budget | largest: 27
+Report written to results\Prady_report.json
