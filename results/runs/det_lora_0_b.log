@@ -1,0 +1,11 @@
+{
+  "adapter": "lora",
+  "seed": 0,
+  "params_trainable": 4956,
+  "wall_time_s": 0.2898217999609187,
+  "metrics": {
+    "relative_l2": 0.308608133539706,
+    "shock_relative_l2": 0.5743379066631245,
+    "nonshock_relative_l2": 0.23180946318981693
+  }
+}

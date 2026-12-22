@@ -1,0 +1,11 @@
+{
+  "adapter": "quantum",
+  "seed": 0,
+  "params_trainable": 5001,
+  "wall_time_s": 1.303972400026396,
+  "metrics": {
+    "relative_l2": 0.33647925637387355,
+    "shock_relative_l2": 0.629475894511274,
+    "nonshock_relative_l2": 0.25130451772304385
+  }
+}

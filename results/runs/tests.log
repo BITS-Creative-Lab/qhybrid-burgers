@@ -1,0 +1,55 @@
+test_small_split_shapes_metadata_and_cache (test_experiment.DataTests.test_small_split_shapes_metadata_and_cache) ... ok
+test_adapter_names (test_experiment.DefaultsAndBudgets.test_adapter_names) ... ok
+test_base_operator_size_and_shape (test_experiment.DefaultsAndBudgets.test_base_operator_size_and_shape) ... ok
+test_factor_defaults (test_experiment.DefaultsAndBudgets.test_factor_defaults) ... ok
+test_matched_adapters_within_five_percent_of_default_budget (test_experiment.DefaultsAndBudgets.test_matched_adapters_within_five_percent_of_default_budget) ... ok
+test_matched_adapters_within_five_percent_of_tiny_budget (test_experiment.DefaultsAndBudgets.test_matched_adapters_within_five_percent_of_tiny_budget) ... ok
+test_preregistered_defaults (test_experiment.DefaultsAndBudgets.test_preregistered_defaults) ... ok
+test_constant_reference_has_nan_shock_error (test_experiment.MetricsTests.test_constant_reference_has_nan_shock_error) ... ok
+test_periodic_gradient_matches_cosine_on_sine (test_experiment.MetricsTests.test_periodic_gradient_matches_cosine_on_sine) ... ok
+test_relative_l2_on_synthetic_step_and_mask (test_experiment.MetricsTests.test_relative_l2_on_synthetic_step_and_mask) ... ok
+test_shape_mismatch_raises (test_experiment.MetricsTests.test_shape_mismatch_raises) ... ok
+test_shock_mask_on_synthetic_step_function (test_experiment.MetricsTests.test_shock_mask_on_synthetic_step_function) ... ok
+test_ablated_entanglers_give_product_state (test_experiment.SimulatorTests.test_ablated_entanglers_give_product_state) ... ok
+test_ablated_matches_count_but_not_output (test_experiment.SimulatorTests.test_ablated_matches_count_but_not_output) ... ok
+test_bell_state_probs_and_correlations (test_experiment.SimulatorTests.test_bell_state_probs_and_correlations) ... ok
+test_gradients_flow_to_every_quantum_parameter (test_experiment.SimulatorTests.test_gradients_flow_to_every_quantum_parameter) ... ok
+test_norm_preserved_for_entangling_and_ablated_circuits (test_experiment.SimulatorTests.test_norm_preserved_for_entangling_and_ablated_circuits) ... ok
+test_qubit_bounds (test_experiment.SimulatorTests.test_qubit_bounds) ... ok
+test_simulator_is_deterministic (test_experiment.SimulatorTests.test_simulator_is_deterministic) ... ok
+test_determinism_same_seed_on_cpu (test_experiment.TrainingTests.test_determinism_same_seed_on_cpu) ... ok
+test_records_base_unchanged_and_param_counts (test_experiment.TrainingTests.test_records_base_unchanged_and_param_counts) ... ok
+test_saved_json_matches_record (test_experiment.TrainingTests.test_saved_json_matches_record) ... ok
+test_smoke_two_seeds_all_adapters_under_three_minutes (test_experiment.TrainingTests.test_smoke_two_seeds_all_adapters_under_three_minutes) ... ok
+test_sweep_lr_selects_on_validation_shock_metric (test_experiment.TrainingTests.test_sweep_lr_selects_on_validation_shock_metric) ... ok
+test_gpu_state_is_not_limited_by_low_host_ram (test_harness.Clock.test_gpu_state_is_not_limited_by_low_host_ram) ... ok
+test_negative_last_step_does_not_loosen_guard (test_harness.Clock.test_negative_last_step_does_not_loosen_guard) ... ok
+test_oom_is_caught_when_allocation_fails (test_harness.Clock.test_oom_is_caught_when_allocation_fails) ... ok
+test_wall_clock_going_backwards_is_harmless (test_harness.Clock.test_wall_clock_going_backwards_is_harmless) ... ok
+test_free_ram_low (test_harness.Guards.test_free_ram_low) ... ok
+test_gpu_temperature (test_harness.Guards.test_gpu_temperature) ... ok
+test_memory_budget (test_harness.Guards.test_memory_budget) ... ok
+test_qubit_ramp_runs (test_harness.Guards.test_qubit_ramp_runs) ... ok
+test_time_budget (test_harness.Guards.test_time_budget) ... ok
+test_guard_prevents_crash_under_hard_limit (test_harness.HardLimit.test_guard_prevents_crash_under_hard_limit) ... skipped 'RLIMIT_AS test is Linux-only'
+test_without_guard_oom_is_caught_not_crash (test_harness.HardLimit.test_without_guard_oom_is_caught_not_crash) ... skipped 'RLIMIT_AS test is Linux-only'
+test_probe_keys (test_harness.Probe.test_probe_keys) ... C:\Users\vaibh\OneDrive\Desktop\CreativeLab\qhybrid-burgers\.venv\Lib\site-packages\torch\cuda\__init__.py:235: UserWarning: 
+NVIDIA GeForce RTX 5050 Laptop GPU with CUDA capability sm_120 is not compatible with the current PyTorch installation.
+The current PyTorch install supports CUDA capabilities sm_50 sm_60 sm_61 sm_70 sm_75 sm_80 sm_86 sm_90.
+If you want to use the NVIDIA GeForce RTX 5050 Laptop GPU GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/
+
+  warnings.warn(
+ok
+test_unknown_ram_falls_back (test_harness.Probe.test_unknown_ram_falls_back) ... ok
+test_gpu_path_measures_peak_and_frees_pool (test_harness.QubitRamp.test_gpu_path_measures_peak_and_frees_pool) ... ok
+test_push_to_limit_ends_on_a_real_guard (test_harness.QubitRamp.test_push_to_limit_ends_on_a_real_guard) ... ok
+test_steps_one_qubit (test_harness.QubitRamp.test_steps_one_qubit) ... ok
+test_deterministic (test_harness.Solver.test_deterministic) ... ok
+test_finite_across_regimes (test_harness.Solver.test_finite_across_regimes) ... ok
+test_grid_convergence (test_harness.Solver.test_grid_convergence) ... ok
+test_mean_conserved_and_energy_decays (test_harness.Solver.test_mean_conserved_and_energy_decays) ... ok
+
+----------------------------------------------------------------------
+Ran 44 tests in 10.850s
+
+OK (skipped=2)

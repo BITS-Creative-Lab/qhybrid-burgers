@@ -1,0 +1,4 @@
+n_qubits=10 params=5001 peak_alloc=70.0 MiB peak_reserved=72.0 MiB median_step=45.3 ms
+n_qubits=12 params=5003 peak_alloc=85.6 MiB peak_reserved=88.0 MiB median_step=55.0 ms
+n_qubits=14 params=4995 peak_alloc=159.7 MiB peak_reserved=174.0 MiB median_step=65.7 ms
+wrote C:\Users\vaibh\OneDrive\Desktop\CreativeLab\qhybrid-burgers\results\exp\quantum_resource_sweep.json

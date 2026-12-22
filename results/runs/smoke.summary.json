@@ -1,0 +1,61 @@
+{
+  "command": [
+    "C:\\Users\\vaibh\\OneDrive\\Desktop\\CreativeLab\\qhybrid-burgers\\.venv\\Scripts\\python.exe",
+    "-m",
+    "experiment.train",
+    "--device",
+    "cuda",
+    "smoke",
+    "--seeds",
+    "0",
+    "1",
+    "--smoke-steps",
+    "20",
+    "--subdir",
+    "smoke"
+  ],
+  "cwd": "C:\\Users\\vaibh\\OneDrive\\Desktop\\CreativeLab\\qhybrid-burgers",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "total_bytes": 8546942976,
+    "driver": "591.91",
+    "cuda_driver_version": 13010
+  },
+  "telemetry_backend": "nvml",
+  "thresholds": {
+    "free_ram_pct_min": 15.0,
+    "gpu_temp_c_max": 85.0,
+    "vram_used_pct_max": 97.0,
+    "timeout_s": 480.0
+  },
+  "definition_free_ram": "psutil.virtual_memory().available / total (same available figure the harness uses)",
+  "sample_interval_s": 0.25,
+  "samples": 36,
+  "started_utc": "2026-12-22T11:02:24.019+00:00",
+  "ended_utc": "2026-12-22T11:02:32.548+00:00",
+  "duration_s": 8.531,
+  "child_exit_code": 0,
+  "killed_by_monitor": false,
+  "kill_reason": null,
+  "telemetry_failures": 0,
+  "last_telemetry_error": null,
+  "baseline": {
+    "free_ram_bytes": 6528512000,
+    "ram_total_bytes": 16783052800,
+    "gpu_temp_c": 44.0,
+    "vram_used_bytes": 1277607936,
+    "vram_total_bytes": 8546942976,
+    "vram_free_bytes": 7269335040
+  },
+  "peaks": {
+    "peak_gpu_temp_c": 47.0,
+    "peak_vram_used_bytes": 1511542784,
+    "peak_vram_used_mib": 1441.5,
+    "peak_vram_used_pct": 17.69,
+    "vram_total_bytes": 8546942976,
+    "min_free_ram_bytes": 5055066112,
+    "min_free_ram_gib": 4.708,
+    "min_free_ram_pct": 30.12,
+    "ram_total_bytes": 16783052800
+  }
+}
