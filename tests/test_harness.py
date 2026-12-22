@@ -108,8 +108,8 @@ class Clock(unittest.TestCase):
         self.assertTrue(all(r["seconds"] >= 0 for r in out))
 
     def test_negative_last_step_does_not_loosen_guard(self):
-        self.assertIsNone(rb.guard(2**40, 1, rb.time.monotonic(), 100, last_s=-5.0))
-        self.assertIn("time budget", rb.guard(2**40, 1, rb.time.monotonic(), 10, last_s=100.0))
+        self.assertIsNone(rb.guard(2**40, 1, rb.time.perf_counter(), 100, last_s=-5.0))
+        self.assertIn("time budget", rb.guard(2**40, 1, rb.time.perf_counter(), 10, last_s=-5.0 + 5.0 + 100.0))
 
     def test_oom_is_caught_when_allocation_fails(self):
         import types
@@ -134,6 +134,27 @@ class Clock(unittest.TestCase):
             rb.guard = orig
             del sys.modules["cupy"]
         self.assertEqual(why, "out of memory (caught) at 13 qubits")
+        self.assertEqual(out[-1]["qubits"], 12)
+
+    def test_gpu_state_is_not_limited_by_low_host_ram(self):
+        import types
+        class Pool:
+            def total_bytes(s): return 0
+            def free_all_blocks(s): pass
+        fake = types.ModuleType("cupy")
+        fake.zeros, fake.complex64 = np.zeros, np.complex64
+        fake.abs, fake.sum = np.abs, np.sum
+        fake.get_default_memory_pool = lambda: Pool()
+        sys.modules["cupy"] = fake
+        orig, rb.ram_available = rb.ram_available, lambda: 1000
+        try:
+            lim = {"max_qubits_gpu": 12, "gpu_budget_bytes": [2**30], "ram_budget_bytes": 2**30}
+            out, dev, why = rb.ramp_qubits(lim, 30)
+        finally:
+            rb.ram_available = orig
+            del sys.modules["cupy"]
+        self.assertEqual(dev, "gpu-cupy")
+        self.assertEqual(why, "reached cap")
         self.assertEqual(out[-1]["qubits"], 12)
 
 
