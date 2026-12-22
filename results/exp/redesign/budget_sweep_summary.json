@@ -1,0 +1,72 @@
+{
+  "quantum_fm": [
+    {
+      "budget": 300,
+      "params": 300,
+      "pct_dev": 0.0,
+      "within5": true,
+      "best_lr": 0.003,
+      "best_val_shock": 0.4755407021140798,
+      "test_shock": 0.4916521077798113,
+      "test_all": 0.27949045261131494,
+      "test_nonshock": 0.22175239309683356,
+      "val_shock": 0.4755407021140798,
+      "wall_time_s": 92.32860359999904,
+      "step_time_s": 0.1846572071999981,
+      "lock": {
+        "zero_output_at_init": true,
+        "zero_gradient_at_init": false,
+        "locked_at_init": false,
+        "cause": null
+      },
+      "residual_init": {
+        "abs": 0.0,
+        "relative": 0.0
+      },
+      "residual_final": {
+        "abs": 11.78346061706543,
+        "relative": 0.21239993654743364
+      },
+      "grad_norms": {
+        "1": 0.00043971419234456845,
+        "50": 0.009088219972466479,
+        "500": 0.027789973471506624
+      }
+    }
+  ],
+  "quantum_ablated_fm": [
+    {
+      "budget": 300,
+      "params": 300,
+      "pct_dev": 0.0,
+      "within5": true,
+      "best_lr": 0.003,
+      "best_val_shock": 0.48401632057609323,
+      "test_shock": 0.5004759015123775,
+      "test_all": 0.28178019244469077,
+      "test_nonshock": 0.2216710388602102,
+      "val_shock": 0.48401632057609323,
+      "wall_time_s": 90.01853110000229,
+      "step_time_s": 0.1800370622000046,
+      "lock": {
+        "zero_output_at_init": true,
+        "zero_gradient_at_init": false,
+        "locked_at_init": false,
+        "cause": null
+      },
+      "residual_init": {
+        "abs": 0.0,
+        "relative": 0.0
+      },
+      "residual_final": {
+        "abs": 11.059650421142578,
+        "relative": 0.19935306986857795
+      },
+      "grad_norms": {
+        "1": 0.00024656365624632095,
+        "50": 0.005184939328457431,
+        "500": 0.023423014166556823
+      }
+    }
+  ]
+}
