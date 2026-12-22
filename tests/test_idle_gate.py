@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
+from contextlib import ExitStack
 from unittest.mock import patch
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -101,9 +103,7 @@ class TestIdleChecks(unittest.TestCase):
             def fake_process_iter(*a, **k):
                 class _Proc:
                     def __init__(self, name):
-                        self._name = name
-                    def info(self, *a, **k):
-                        return {"name": self._name}
+                        self.info = {"name": name}
                 return iter([_Proc("EpicGamesLauncher.exe"), _Proc("chrome.exe")])
 
             with patch("experiment.idle_gate.psutil.process_iter", fake_process_iter):
@@ -171,18 +171,24 @@ class TestIdleChecks(unittest.TestCase):
     def test_gettickcount_masked_to_32bit(self):
         """GetTickCount and dwTime are masked to 32 bits (no overflow/negative)."""
         import ctypes
+        from unittest.mock import MagicMock
         from experiment import idle_gate as ig
+
+        fake_kernel = MagicMock()
+        fake_kernel.GetLastInputInfo.return_value = True
+        fake_kernel.GetTickCount.return_value = 100  # 1 second since boot
 
         lii = ig._LASTINPUTINFO()
         lii.cbSize = ctypes.sizeof(ig._LASTINPUTINFO)
-        lii.dwTime = 5  # recent input -> near-zero idle
+        lii.dwTime = 0xFFFFFFF0  # large 32-bit value (would underflow if not masked)
 
         def fake_getlastinputinfo(ptr):
             ctypes.memmove(ptr, ctypes.byref(lii), ctypes.sizeof(lii))
             return True
 
-        with patch.object(ig._kernel32, "GetLastInputInfo", fake_getlastinputinfo), \
-             patch.object(ig._kernel32, "GetTickCount", return_value=0):
+        fake_kernel.GetLastInputInfo.side_effect = fake_getlastinputinfo
+
+        with patch.object(ig, "_kernel32", fake_kernel):
             val = ig.idle_seconds()
             self.assertIsInstance(val, float)
             self.assertGreaterEqual(val, 0.0)
@@ -328,17 +334,19 @@ class TestGateIntegration(unittest.TestCase):
         shutil.rmtree(self.tmpdir, ignore_errors=True)
 
     def _make_gate(self, poll=0.1):
-        return Gate(self.log_path, poll=poll)
+        return Gate(self.log_path)
 
     def _monkeypatch_idle(self, idle_values):
         """idle_values: callable returning current idle seconds."""
         return patch("experiment.idle_gate.idle_seconds", idle_values)
 
     def _common_patches(self):
-        return patch("experiment.idle_gate.game_running", return_value=False), \
-               patch("experiment.idle_gate.gpu_util_percent", return_value=0.0), \
-               patch("experiment.idle_gate.gpu_free_mib", return_value=99999.0), \
-               patch("experiment.idle_gate.on_ac_power", return_value=True)
+        return [
+            patch("experiment.idle_gate.game_running", return_value=False),
+            patch("experiment.idle_gate.gpu_util_percent", return_value=0.0),
+            patch("experiment.idle_gate.gpu_free_mib", return_value=99999.0),
+            patch("experiment.idle_gate.on_ac_power", return_value=True),
+        ]
 
     def test_wait_then_resume(self):
         """Idle starts active (gate waits), then flips idle (gate resumes)."""
@@ -347,13 +355,18 @@ class TestGateIntegration(unittest.TestCase):
         def fake_idle():
             return 0.0 if state["active"] else 9999.0
 
-        gate = self._make_gate(poll=0.05)
-        with self._monkeypatch_idle(fake_idle), self._common_patches():
+        gate = self._make_gate()
+        patches = [self._monkeypatch_idle(fake_idle)] + self._common_patches()
+        with ExitStack() as stack:
+            for p in patches:
+                stack.enter_context(p)
             # Run wait_for_idle in a thread; flip idle after a short delay.
             result = {}
+
             def run():
                 gate.wait_for_idle()
                 result["done"] = True
+
             t = threading.Thread(target=run)
             t.start()
             time.sleep(0.2)
@@ -375,48 +388,60 @@ class TestGateIntegration(unittest.TestCase):
         def fake_idle():
             return 0.0 if state["active"] else 9999.0
 
-        gate = self._make_gate(poll=0.05)
+        gate = self._make_gate()
         cmd = [sys.executable, "-c",
                "import os,time; open(%r,'w').write(str(os.getpid())); time.sleep(30)"
                % pid_path]
 
         result_holder = {}
+
         def run():
             result_holder["result"] = gate.run_gated(
                 cmd, "abort-test", delete_paths=[self.partial_path],
             )
-        t = threading.Thread(target=run)
-        t.start()
+        patches = [self._monkeypatch_idle(fake_idle)] + self._common_patches()
+        with ExitStack() as stack:
+            for p in patches:
+                stack.enter_context(p)
+            t = threading.Thread(target=run)
+            t.start()
 
-        # Wait for the child to start and write its pid.
-        pid = None
-        for _ in range(100):
-            if os.path.exists(pid_path):
-                try:
-                    pid = int(open(pid_path).read().strip())
+            # Wait for the child to start and write its pid.
+            pid = None
+            for _ in range(100):
+                if os.path.exists(pid_path):
+                    try:
+                        with open(pid_path) as fh:
+                            pid = int(fh.read().strip())
+                        break
+                    except ValueError:
+                        pass
+                time.sleep(0.05)
+            self.assertIsNotNone(pid, "child process did not start")
+            self.assertTrue(psutil.pid_exists(pid), "child should be alive at start")
+
+            # Flip to active -> gate should abort.
+            state["active"] = True
+            t.join(timeout=15)
+            self.assertEqual(result_holder.get("result"), "aborted")
+
+            # Child process must be dead (allow a brief moment for reaping).
+            dead = False
+            for _ in range(20):
+                if not psutil.pid_exists(pid):
+                    dead = True
                     break
-                except ValueError:
-                    pass
-            time.sleep(0.05)
-        self.assertIsNotNone(pid, "child process did not start")
-        self.assertTrue(psutil.pid_exists(pid), "child should be alive at start")
+                time.sleep(0.25)
+            self.assertTrue(dead, "child should be killed on abort")
 
-        # Flip to active -> gate should abort.
-        state["active"] = True
-        t.join(timeout=15)
-        self.assertEqual(result_holder.get("result"), "aborted")
+            # Partial output file must be removed.
+            self.assertFalse(os.path.exists(self.partial_path),
+                             "partial output should be deleted on abort")
 
-        # Child process must be dead.
-        self.assertFalse(psutil.pid_exists(pid), "child should be killed on abort")
-
-        # Partial output file must be removed.
-        self.assertFalse(os.path.exists(self.partial_path),
-                         "partial output should be deleted on abort")
-
-        with open(self.log_path) as fh:
-            log = fh.read()
-        self.assertIn("gate: abort", log)
-        self.assertIn("gate: aborted", log)
+            with open(self.log_path) as fh:
+                log = fh.read()
+            self.assertIn("gate: abort", log)
+            self.assertIn("gate: aborted", log)
 
 
 if __name__ == "__main__":

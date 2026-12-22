@@ -16,8 +16,9 @@ finish).
 Fail-closed: if ``GetLastInputInfo`` fails or ``nvidia-smi`` errors, report
 "unknown -> not idle".
 
-Children are launched in a Windows Job Object with ``KILL_ON_JOB_CLOSE`` so
-they die if the sweep process itself is killed.  Runs are launched at
+Children are launched in a Windows Job Object with ``KILL_ON_JOB_CLOSE`` when
+the structure can be set up (best effort), and are always tracked by PID so the
+process tree can be killed via psutil on abort.  Runs are launched at
 ``BELOW_NORMAL`` priority so they never interfere with interactive use.
 
 The low-level checks are module-level functions so unit tests can monkeypatch
@@ -32,7 +33,7 @@ import os
 import subprocess
 import sys
 import time
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 try:  # psutil is a project dependency but may be absent in test envs
     import psutil  # type: ignore
@@ -70,6 +71,15 @@ class _SYSTEM_POWER_STATUS(ctypes.Structure):
     ]
 
 
+class _IO_COUNTERS(ctypes.Structure):
+    _fields_ = [
+        ("ReadOperationCount", ctypes.c_ulonglong),
+        ("ReadTransferCount", ctypes.c_ulonglong),
+        ("WriteOperationCount", ctypes.c_ulonglong),
+        ("WriteTransferCount", ctypes.c_ulonglong),
+    ]
+
+
 class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
     _fields_ = [
         ("PerProcessUserTimeLimit", ctypes.c_ulonglong),
@@ -81,15 +91,6 @@ class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
         ("Affinity", ctypes.c_ulonglong),
         ("PriorityClass", ctypes.c_ulong),
         ("SchedulingClass", ctypes.c_ulong),
-    ]
-
-
-class _IO_COUNTERS(ctypes.Structure):
-    _fields_ = [
-        ("ReadOperationCount", ctypes.c_ulonglong),
-        ("ReadTransferCount", ctypes.c_ulonglong),
-        ("WriteOperationCount", ctypes.c_ulonglong),
-        ("WriteTransferCount", ctypes.c_ulonglong),
     ]
 
 
@@ -105,6 +106,7 @@ class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
 
 
 _kernel32 = ctypes.windll.kernel32 if sys.platform == "win32" else None  # type: ignore[assignment]
+_user32 = ctypes.windll.user32 if sys.platform == "win32" else None  # type: ignore[assignment]
 
 
 # ---------------------------------------------------------------------------
@@ -123,7 +125,7 @@ def idle_seconds() -> Optional[float]:
         return None
     lii = _LASTINPUTINFO()
     lii.cbSize = ctypes.sizeof(_LASTINPUTINFO)
-    if not _kernel32.GetLastInputInfo(ctypes.byref(lii)):
+    if not _user32.GetLastInputInfo(ctypes.byref(lii)):
         return None
     tick = _kernel32.GetTickCount() & 0xFFFFFFFF  # mask to 32-bit
     dw_time = lii.dwTime & 0xFFFFFFFF
@@ -245,16 +247,19 @@ def in_night_window(
 
 
 # ---------------------------------------------------------------------------
-# Windows Job Object helpers
+# Windows Job Object helpers (best effort)
 # ---------------------------------------------------------------------------
 
 
 def _make_job_object():
     """Create a Job Object with ``KILL_ON_JOB_CLOSE``.
 
-    Returns the handle, or ``None`` if creation failed.  When the last handle
-    to the job is closed (e.g. the sweep process is killed), every process
-    assigned to the job is terminated.
+    Returns the handle, or ``None`` if creation/setup failed.  When the last
+    handle to the job is closed (e.g. the sweep process is killed), every
+    process assigned to the job is terminated.  The layout of the limit
+    information structure is finicky across Windows versions, so setup failure
+    is not fatal: callers should also track PIDs and kill the process tree via
+    :func:`kill_process_tree`.
     """
     if _kernel32 is None:
         return None
@@ -267,14 +272,17 @@ def _make_job_object():
     if not _kernel32.SetInformationJobObject(
         h, _JobObjectExtendedLimitInformation, ctypes.byref(info), size
     ):
-        _kernel32.CloseHandle(h)
-        return None
+        # Structure layout mismatch on this Windows version; the bare job
+        # object still exists but KILL_ON_JOB_CLOSE is not set.  Keep the
+        # handle so callers can still assign processes, but the auto-kill on
+        # external sweep death won't apply (psutil tree kill covers aborts).
+        return h
     return h
 
 
 def _assign_to_job(job_handle, pid: int) -> bool:
     """Assign process ``pid`` to the job.  Best-effort; returns False on failure."""
-    if _kernel32 is None:
+    if _kernel32 is None or job_handle is None:
         return False
     hproc = _kernel32.OpenProcess(_PROCESS_ALL_ACCESS, False, pid)
     if not hproc:
@@ -282,6 +290,36 @@ def _assign_to_job(job_handle, pid: int) -> bool:
     ok = _kernel32.AssignProcessToJobObject(job_handle, hproc)
     _kernel32.CloseHandle(hproc)
     return bool(ok)
+
+
+def kill_process_tree(pid: int) -> None:
+    """Kill ``pid`` and all of its descendants via psutil.
+
+    Best-effort: processes that have already exited are ignored.
+    """
+    if not HAS_PSUTIL:
+        return
+    assert psutil is not None
+    try:
+        proc = psutil.Process(pid)
+    except psutil.NoSuchProcess:
+        return
+    except Exception:  # pragma: no cover - environment dependent
+        return
+    children = []
+    try:
+        children = proc.children(recursive=True)
+    except Exception:  # pragma: no cover - environment dependent
+        children = []
+    for child in children:
+        try:
+            child.kill()
+        except Exception:  # pragma: no cover - environment dependent
+            pass
+    try:
+        proc.kill()
+    except Exception:  # pragma: no cover - environment dependent
+        pass
 
 
 # ---------------------------------------------------------------------------
@@ -313,10 +351,12 @@ class Gate:
         )
         self.night_window = night_window
         self.no_gate = no_gate
-        # Job Object handles stay alive for the sweep lifetime so that running
-        # children survive, but die if the sweep process itself is killed
-        # (KILL_ON_JOB_CLOSE).
+        # Job Object handles and tracked PIDs stay alive for the sweep lifetime
+        # so that running children survive, but are killed if the sweep process
+        # itself is killed (KILL_ON_JOB_CLOSE) or explicitly aborted
+        # (psutil tree kill).
         self._job_handles: List[int] = []
+        self._tracked_pids: List[int] = []
         d = os.path.dirname(log_path)
         if d:
             os.makedirs(d, exist_ok=True)
@@ -403,7 +443,33 @@ class Gate:
             self.log("gate: wait (%s)" % reason)
             time.sleep(poll)
 
-    # -- job object lifecycle ---------------------------------------------
+    # -- job object / process lifecycle -----------------------------------
+    def _track(self, job_handle, pid: int) -> None:
+        if job_handle is not None:
+            self._job_handles.append(job_handle)
+        self._tracked_pids.append(pid)
+
+    def _release_job(self, job_handle) -> None:
+        if job_handle is None:
+            return
+        try:
+            if job_handle in self._job_handles:
+                self._job_handles.remove(job_handle)
+        except ValueError:
+            pass
+        try:
+            if sys.platform == "win32" and _kernel32 is not None:
+                _kernel32.CloseHandle(job_handle)
+        except Exception:
+            pass
+
+    def _kill_tracked(self) -> None:
+        """Kill all tracked process trees (best effort)."""
+        for pid in list(self._tracked_pids):
+            kill_process_tree(pid)
+        self._tracked_pids.clear()
+        self._close_jobs()
+
     def _close_jobs(self) -> None:
         while self._job_handles:
             h = self._job_handles.pop()
@@ -422,12 +488,13 @@ class Gate:
         poll: float = POLL_INTERVAL,
         now_hour: Optional[int] = None,
     ) -> str:
-        """Run ``cmd`` in a below-normal-priority subprocess inside a Job Object.
+        """Run ``cmd`` in a below-normal-priority subprocess.
 
         Waits for idle first.  While running, polls idle state *without* GPU
-        checks; if the user becomes active, terminates the subprocess, deletes
-        any partial output files, logs the abort, and returns ``"aborted"``.
-        Returns ``"done"`` on normal completion, ``"failed"`` on non-zero exit.
+        checks; if the user becomes active, terminates the subprocess (and its
+        process tree), deletes any partial output files, logs the abort, and
+        returns ``"aborted"``.  Returns ``"done"`` on normal completion,
+        ``"failed"`` on non-zero exit.
         """
         self.wait_for_idle(poll=poll, now_hour=now_hour)
 
@@ -440,14 +507,14 @@ class Gate:
 
         proc = subprocess.Popen(cmd, startupinfo=startupinfo, creationflags=creationflags)
 
-        # Assign to a Job Object with KILL_ON_JOB_CLOSE so the child dies if
-        # this sweep process is killed.
+        # Assign to a Job Object with KILL_ON_JOB_CLOSE (best effort) so the
+        # child dies if this sweep process is killed.
         job_handle = None
         if sys.platform == "win32" and _kernel32 is not None:
             job_handle = _make_job_object()
             if job_handle is not None:
                 _assign_to_job(job_handle, proc.pid)
-                self._job_handles.append(job_handle)
+        self._track(job_handle, proc.pid)
 
         try:
             while proc.poll() is None:
@@ -460,6 +527,7 @@ class Gate:
                     except subprocess.TimeoutExpired:
                         proc.kill()
                         proc.wait()
+                    kill_process_tree(proc.pid)
                     if delete_paths:
                         for p in delete_paths:
                             try:
@@ -478,6 +546,7 @@ class Gate:
             except subprocess.TimeoutExpired:
                 proc.kill()
                 proc.wait()
+            kill_process_tree(proc.pid)
             self._release_job(job_handle)
             raise
 
@@ -495,17 +564,3 @@ class Gate:
             return "failed"
         self.log("gate: done %s" % tag)
         return "done"
-
-    def _release_job(self, job_handle) -> None:
-        if job_handle is None:
-            return
-        try:
-            if job_handle in self._job_handles:
-                self._job_handles.remove(job_handle)
-        except ValueError:
-            pass
-        try:
-            if sys.platform == "win32" and _kernel32 is not None:
-                _kernel32.CloseHandle(job_handle)
-        except Exception:
-            pass
