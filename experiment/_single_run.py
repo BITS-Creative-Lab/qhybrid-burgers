@@ -1,7 +1,8 @@
 """Run one adapter training as a subprocess (launched by the idle gate).
 
-Writes its JSON record to ``out_path``.  Runs at below-normal priority and can
-be killed mid-run by the gate if the user becomes active.
+Writes its JSON record to ``out_path`` atomically (temp file + rename).  Runs
+at below-normal priority and can be killed mid-run by the gate if the user
+becomes active.
 """
 
 from __future__ import annotations
@@ -38,8 +39,10 @@ def main() -> int:
     directory = os.path.dirname(out_path)
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as fh:
+    tmp_path = out_path + ".tmp.%d" % os.getpid()
+    with open(tmp_path, "w", encoding="utf-8") as fh:
         json.dump(record, fh, indent=2)
+    os.replace(tmp_path, out_path)
     return 0
 
 

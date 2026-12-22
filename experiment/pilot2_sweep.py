@@ -12,18 +12,23 @@ Runs:
   Part D - steps check: in-layer lora and quantum_fm at budget 300, seed 100
     only, 1000 steps at best LR, report whether ranking changes.
 
-Each training runs in a subprocess at BELOW_NORMAL priority, gated by
-``experiment/idle_gate.py``: it starts only when the Windows machine is idle
-(user idle >= 10 min, no game process, GPU util < 20%, AC power) and is
-aborted if the user becomes active mid-run.  Runs whose result JSON already
-exists are skipped (resume).
+Each training runs in a subprocess at BELOW_NORMAL priority inside a Windows
+Job Object (KILL_ON_JOB_CLOSE), gated by ``experiment/idle_gate.py``: it starts
+only when the Windows machine is idle (user idle >= 10 min, no game process,
+GPU util < 20%, free VRAM >= threshold, AC power) and is aborted if the user
+becomes active mid-run.  GPU checks apply *before* a start only; a started job
+is allowed to finish.  Runs whose result JSON already exists *and loads with all
+required fields* are skipped (resume).
 
-Saves every run to results/exp/pilot2/ with budget+steps in filename.
+Saves every run to results/exp/pilot2/ with budget+steps in filename.  JSON
+writes are atomic (temp file + rename).
 
 Usage:
     set PYTHONPATH=<repo>
     .venv\Scripts\python.exe -m experiment.pilot2_sweep [--part A|B|C|D|all]
         [--night-window 01:00-07:00] [--no-gate]
+        [--min-free-vram-mib 3000] [--free-allowlist name1,name2]
+        [--dry-run]
 """
 
 from __future__ import annotations
@@ -32,6 +37,7 @@ import argparse
 import json
 import os
 import sys
+from typing import Optional, Tuple
 
 from experiment.headroom import TrainConfig
 from experiment.train import load_base, resolve_device
@@ -55,6 +61,19 @@ SIX_ADAPTERS = (
     "lora",
     "quantum_fm",
     "quantum_ablated_fm",
+)
+
+# Fields that must be present for a cached result JSON to count as complete.
+REQUIRED_FIELDS = (
+    "adapter",
+    "seed",
+    "steps",
+    "lr",
+    "metrics",
+    "val_metrics",
+    "params_total",
+    "wall_time_s",
+    "path",
 )
 
 
@@ -83,6 +102,20 @@ def run_tag(adapter_name: str, seed: int, budget: float, steps: int, lr: float,
     )
 
 
+def _load_valid_record(out_path: str):
+    """Return parsed record if the file exists and loads with required fields."""
+    if not os.path.exists(out_path):
+        return None
+    try:
+        with open(out_path, "r", encoding="utf-8") as fh:
+            record = json.load(fh)
+    except (json.JSONDecodeError, OSError):
+        return None
+    if not isinstance(record, dict) or not all(k in record for k in REQUIRED_FIELDS):
+        return None
+    return record
+
+
 # ---------------------------------------------------------------------------
 # Gated single run
 # ---------------------------------------------------------------------------
@@ -99,16 +132,25 @@ def run_one_gated(
 ):
     """Run one training under the gate; return its record or None.
 
-    Skips (resumes) if the result JSON already exists.  Launches the training
-    in a below-normal-priority subprocess monitored by the gate.  Returns the
-    parsed record on success, ``None`` if skipped or aborted/failed.
+    Skips (resumes) if the result JSON already exists and loads with all
+    required fields.  Launches the training in a below-normal-priority
+    subprocess monitored by the gate.  Returns the parsed record on success
+    (whether loaded from cache or freshly run), ``None`` if aborted/failed.
     """
     out_path = run_path(adapter_name, seed, budget, steps, lr, subdir)
     tag = run_tag(adapter_name, seed, budget, steps, lr, subdir)
 
+    existing = _load_valid_record(out_path)
+    if existing is not None:
+        gate.log("gate: skip (complete) %s" % tag)
+        return existing
     if os.path.exists(out_path):
-        gate.log("gate: skip (exists) %s" % tag)
-        return None
+        # File exists but is corrupt/incomplete: remove and re-run.
+        try:
+            os.remove(out_path)
+        except OSError:
+            pass
+        gate.log("gate: rerun (incomplete) %s" % tag)
 
     cmd = [
         sys.executable, "experiment/_single_run.py",
@@ -154,11 +196,71 @@ def sweep_adapter_budget(
 
 
 # ---------------------------------------------------------------------------
+# Dry-run
+# ---------------------------------------------------------------------------
+
+
+def _planned_runs(parts):
+    """Yield (adapter_name, seed, budget, steps, lr) for every run in parts."""
+    planned = []
+    if "A" in parts:
+        for adapter_name in SIX_ADAPTERS:
+            for seed in SEEDS:
+                for lr in EXTENDED_LRS:
+                    planned.append((adapter_name, seed, 300, STEPS, lr))
+    if "B" in parts:
+        for adapter_name in ("lora", "mlp_fm"):
+            for seed in SEEDS:
+                for lr in EXTENDED_LRS:
+                    planned.append((adapter_name, seed, 1000, STEPS, lr))
+    if "C" in parts:
+        for seed in SEEDS:
+            for lr in EXTENDED_LRS:
+                planned.append(("quantum_fm", seed, 354, STEPS, lr))
+    if "D" in parts:
+        planned.append(("lora", 100, 300, STEPS_LONG, 0.003))
+        planned.append(("quantum_fm", 100, 300, STEPS_LONG, 0.001))
+    return planned
+
+
+def dry_run(parts: str, subdir: str = SUBDIR):
+    """Print remaining runs and current gate status without running anything."""
+    from experiment.train import resolve_device
+    dev = resolve_device("cuda")
+    cfg = TrainConfig(device="cuda", steps=STEPS, subdir=subdir)
+    import torch
+    base = load_base(cfg, dev)
+    print("base loaded on", dev, torch.cuda.get_device_name(0))
+
+    gate = Gate(
+        log_path=os.path.join("results", "exp", subdir, "gate.log"),
+        no_gate=True,  # dry-run: just report status, don't block
+    )
+    ok, reason = gate.is_idle_full()
+    print("\n===== DRY-RUN (no runs executed) =====")
+    print("gate status: %s (%s)" % ("OK" if ok else "BLOCKED", reason))
+
+    planned = _planned_runs(parts)
+    print("planned runs: %d" % len(planned))
+    remaining = 0
+    for adapter_name, seed, budget, steps, lr in planned:
+        out_path = run_path(adapter_name, seed, budget, steps, lr, subdir)
+        rec = _load_valid_record(out_path)
+        status = "skip (complete)" if rec is not None else "would run"
+        if rec is None:
+            remaining += 1
+        print("  %-18s seed=%-3d budget=%-6d steps=%-5d lr=%-7g %s"
+              % (adapter_name, seed, budget, steps, lr, status))
+    print("remaining to run: %d" % remaining)
+    return remaining
+
+
+# ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
 
 
-def _parse_night_window(s: Optional[str]) -> Optional[tuple]:
+def _parse_night_window(s: Optional[str]) -> Optional[Tuple[int, int]]:
     if not s:
         return None
     try:
@@ -191,7 +293,32 @@ def main():
         action="store_true",
         help="skip the idle gate (run immediately, for testing)",
     )
+    ap.add_argument(
+        "--min-free-vram-mib",
+        dest="min_free_vram_mib",
+        type=int,
+        default=3000,
+        help="minimum free GPU memory in MiB before starting a run (default 3000)",
+    )
+    ap.add_argument(
+        "--free-allowlist",
+        dest="free_allowlist",
+        default="",
+        help="comma-separated GPU process names exempt from the free-VRAM check "
+        "(only honored inside the night window)",
+    )
+    ap.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print remaining runs and gate status without running anything",
+    )
     args = ap.parse_args()
+
+    parts = set(args.part) if args.part == "all" else {args.part}
+
+    if args.dry_run:
+        dry_run(parts, subdir=SUBDIR)
+        return
 
     from experiment.train import resolve_device
 
@@ -202,10 +329,14 @@ def main():
     base = load_base(cfg, dev)
     print("base loaded on", dev, torch.cuda.get_device_name(0))
 
+    free_allowlist = [x.strip() for x in args.free_allowlist.split(",") if x.strip()]
+
     gate = Gate(
         log_path=os.path.join("results", "exp", SUBDIR, "gate.log"),
         night_window=args.night_window,
         no_gate=args.no_gate,
+        min_free_vram_mib=args.min_free_vram_mib,
+        free_allowlist=free_allowlist,
     )
 
     results = {}
@@ -216,7 +347,7 @@ def main():
         )[seed] = {"best": best, "rows": rows}
 
     # ---------------- Part A ----------------
-    if args.part in ("A", "all"):
+    if "A" in parts:
         print("\n===== PART A: LR grid extension, budget 300, seeds 100-102, six adapters =====")
         results["A"] = {}
         for adapter_name in SIX_ADAPTERS:
@@ -238,7 +369,7 @@ def main():
                     print("  seed=%d no completed run" % seed)
 
     # ---------------- Part B ----------------
-    if args.part in ("B", "all"):
+    if "B" in parts:
         print("\n===== PART B: in-layer lora & mlp_fm, budget 1000, seeds 100-102, extended grid =====")
         results["B"] = {}
         for adapter_name in ("lora", "mlp_fm"):
@@ -260,7 +391,7 @@ def main():
                     print("  seed=%d no completed run" % seed)
 
     # ---------------- Part C ----------------
-    if args.part in ("C", "all"):
+    if "C" in parts:
         print("\n===== PART C: quantum_fm ~354 params (budget=354), seeds 100-102, extended grid =====")
         results["C"] = {}
         ad_probe = build_adapter("quantum_fm", base, budget=354)
@@ -288,7 +419,7 @@ def main():
                 print("  seed=%d no completed run" % seed)
 
     # ---------------- Part D ----------------
-    if args.part in ("D", "all"):
+    if "D" in parts:
         print("\n===== PART D: steps check, budget 300, seed 100, 1000 steps =====")
         results["D"] = {}
         best_lr_lora = 0.003
