@@ -1,0 +1,12 @@
+# Linux: copy to ~/.config/systemd/user/, set Environment=COUNCIL_GH_TOKEN=... via `systemctl --user edit`, then:
+# systemctl --user enable --now council-agent ; loginctl enable-linger $USER
+[Unit]
+Description=Council agent worker
+After=network-online.target
+[Service]
+WorkingDirectory=%h/qhybrid-burgers
+ExecStart=%h/qhybrid-burgers/.venv/bin/python agent/agentd.py
+Restart=always
+RestartSec=30
+[Install]
+WantedBy=default.target
