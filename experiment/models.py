@@ -547,6 +547,11 @@ class QuantumAdapter(nn.Module):
 
 MATCHED_ADAPTERS = ("quantum", "quantum_ablated", "lora", "fourier", "mlp")
 ALL_ADAPTERS = MATCHED_ADAPTERS + ("no_adapter",)
+# Feature-map (pointwise) adapters: act on the base's last hidden feature map
+# (batch, channels, grid) and return a residual of the same shape, keeping full
+# spatial resolution (no pooling over the grid).  Kept in a separate tuple so the
+# original in-layer / pooled adapters are unchanged and remain the reference.
+FM_ADAPTERS = ("mlp_fm", "fourier_fm", "quantum_fm", "quantum_ablated_fm", "lora_fm")
 
 
 def build_adapter(
@@ -589,6 +594,247 @@ def build_adapter(
         return MLPAdapter(width=base.width, hidden=hidden)
     if name == "no_adapter":
         return NoAdapter()
+    if name in FM_ADAPTERS:
+        return build_feature_map_adapter(
+            name,
+            base,
+            budget=budget,
+            n_qubits=n_qubits,
+            layers=layers,
+            safety_fraction=safety_fraction,
+        )
     raise ValueError(
         f"unknown adapter {name!r}; expected one of {sorted(ALL_ADAPTERS)}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Feature-map (pointwise) adapters
+# ---------------------------------------------------------------------------
+#
+# Every adapter below acts *pointwise* on the base's last hidden feature map
+# ``h`` of shape ``(batch, channels, grid)`` and returns a residual of the same
+# shape.  No pooling over the grid is performed, so full spatial resolution is
+# preserved.  The residual is added to ``h`` in ``BaseOperator.forward`` (the
+# ``feature_adapter`` slot), before the final projection.  The last linear layer
+# of each adapter is zero-initialised so the adapter emits exactly zero residual
+# at initialisation while still receiving non-zero gradients.
+
+
+def _reshape_feature_map(h):
+    """``(B, W, N) -> (B*N, W)`` for pointwise (per-grid-point) processing."""
+    b, w, n = h.shape
+    return h.permute(0, 2, 1).reshape(b * n, w), b, n, w
+
+
+def _restore_feature_map(y, b, n, w):
+    """``(B*N, W) -> (B, W, N)``."""
+    return y.reshape(b, n, w).permute(0, 2, 1)
+
+
+class MLPFeatureMapAdapter(nn.Module):
+    """Pointwise MLP: ``channels -> hidden -> channels`` at every grid point.
+
+    Parameter count is ``2 * width * hidden + hidden + width``.
+    """
+
+    placement = "feature"
+
+    def __init__(self, width: int = DEFAULT_WIDTH, hidden: int = 19):
+        super().__init__()
+        self.width = width
+        self.hidden = hidden
+        self.fc1 = nn.Linear(width, hidden)
+        self.fc2 = nn.Linear(hidden, width)
+        nn.init.normal_(self.fc1.weight, std=0.02)
+        nn.init.zeros_(self.fc1.bias)
+        nn.init.zeros_(self.fc2.weight)  # zero-init last linear
+        nn.init.zeros_(self.fc2.bias)
+
+    def forward(self, h):
+        x, b, n, w = _reshape_feature_map(h)
+        y = F.gelu(self.fc1(x))
+        y = self.fc2(y)
+        return _restore_feature_map(y, b, n, w)
+
+
+class FourierFeatureMapAdapter(nn.Module):
+    """Pointwise Fourier feature adapter.
+
+    ``channels -> k features``, modulate by sin/cos of learned frequencies at
+    each grid point, ``k features -> channels``.  The frequency is applied per
+    grid point from its coordinate, so the transform is pointwise over the grid.
+
+    Parameter count is ``2 * width * k + 2 * k + width``.
+    """
+
+    placement = "feature"
+
+    def __init__(self, width: int = DEFAULT_WIDTH, k: int = 55):
+        super().__init__()
+        self.width = width
+        self.k = k
+        self.freqs = nn.Parameter(torch.linspace(0.5, 0.5 * k, k))
+        self.enc = nn.Linear(width, k)
+        self.dec = nn.Linear(k, width)
+        nn.init.normal_(self.enc.weight, std=0.02)
+        nn.init.zeros_(self.enc.bias)
+        nn.init.zeros_(self.dec.weight)  # zero-init last linear
+        nn.init.zeros_(self.dec.bias)
+
+    def forward(self, h):
+        x, b, n, w = _reshape_feature_map(h)
+        feats = self.enc(x).reshape(b, n, self.k)  # [B, N, k]
+        xg = torch.linspace(
+            0.0, 2.0 * math.pi, n, device=h.device, dtype=h.dtype
+        )  # [N]
+        phase = self.freqs[None, :] * xg[:, None]  # [N, k]
+        mix = torch.sin(phase) + torch.cos(phase)  # [N, k]
+        modulated = feats * mix[None, :, :]        # [B, N, k]
+        y = self.dec(modulated.reshape(b * n, self.k))
+        return _restore_feature_map(y, b, n, w)
+
+
+class _QuantumFeatureMapBase(nn.Module):
+    """Shared body for the quantum feature-map adapters.
+
+    Each grid point is encoded to ``n_qubits`` angles, passed through the
+    statevector simulator (batched over all grid points), measured with Pauli-Z,
+    and mapped back to ``width`` channels by a zero-initialised head.
+    """
+
+    placement = "feature"
+
+    def __init__(
+        self,
+        width: int = DEFAULT_WIDTH,
+        n_qubits: int = DEFAULT_QUBITS,
+        layers: int = DEFAULT_LAYERS,
+        entangle: bool = True,
+        budget: float | None = DEFAULT_BUDGET,
+        safety_fraction: float = 0.25,
+    ):
+        super().__init__()
+        self.width = width
+        self.n_qubits = n_qubits
+        self.layers = layers
+        self.entangle = entangle
+        if budget is not None:
+            _, n_qubits, layers = _quantum_fm_dims(budget, width)
+            self.n_qubits = n_qubits
+            self.layers = layers
+        self.encode = nn.Linear(width, n_qubits)
+        self.rotations = nn.Parameter(torch.empty(layers, 3, n_qubits))
+        nn.init.uniform_(self.rotations, -0.1, 0.1)
+        self.head = nn.Linear(n_qubits, width)
+        nn.init.normal_(self.head.weight, std=0.02)
+        nn.init.zeros_(self.head.weight)   # zero-init last linear
+        nn.init.zeros_(self.head.bias)
+        self.sim = StatevectorSimulator(
+            n_qubits, entangle=entangle, safety_fraction=safety_fraction
+        )
+
+    def forward(self, h):
+        x, b, n, w = _reshape_feature_map(h)          # [B*N, W]
+        angles = self.encode(x)                       # [B*N, n_qubits]
+        state = self.sim.run(angles, self.rotations)  # [B*N, 2**n_qubits]
+        z = self.sim.z_expectations(state)            # [B*N, n_qubits]
+        y = self.head(z)                              # [B*N, width], zero at init
+        return _restore_feature_map(y, b, n, w)
+
+
+class QuantumFeatureMapAdapter(_QuantumFeatureMapBase):
+    """Entangled quantum feature-map adapter (ring CNOTs present)."""
+
+    def __init__(self, **kwargs):
+        super().__init__(entangle=True, **kwargs)
+
+
+class QuantumFeatureMapAblatedAdapter(_QuantumFeatureMapBase):
+    """Entanglement-ablated quantum feature-map adapter (product state)."""
+
+    def __init__(self, **kwargs):
+        super().__init__(entangle=False, **kwargs)
+
+
+class LoRAFeatureMapAdapter(nn.Module):
+    """Pointwise low-rank bottleneck ``channels -> rank -> channels``.
+
+    Equivalent to a rank-``rank`` 1x1 convolution applied independently at every
+    grid point.  ``B`` is zero-initialised, so the residual is exactly zero at
+    init while still receiving a non-zero gradient through ``A``.
+
+    Parameter count is ``2 * width * rank``.
+    """
+
+    placement = "feature"
+
+    def __init__(self, width: int = DEFAULT_WIDTH, rank: int = 14):
+        super().__init__()
+        self.width = width
+        self.rank = rank
+        self.A = nn.Parameter(torch.randn(rank, width) / math.sqrt(width))
+        self.B = nn.Parameter(torch.zeros(width, rank))  # zero-init last linear
+
+    def forward(self, h):
+        x, b, n, w = _reshape_feature_map(h)            # [B*N, W]
+        delta = x @ self.A.T @ self.B.T                 # [B*N, W]
+        return _restore_feature_map(delta, b, n, w)
+
+
+def _quantum_fm_dims(budget: float, width: int):
+    """Pick ``(n_qubits, layers)`` for the quantum feature-map adapter.
+
+    Parameter count is ``n_qubits * (2 * width + 1 + 3 * layers) + width``
+    (encode + head + rotations).  ``n_qubits`` is kept as small as possible for
+    speed (the simulator is batched over all grid points), then ``layers`` is
+    raised to hit the budget.
+    """
+    best = None
+    # n_qubits is capped at 6 for speed: the simulator is batched over every
+    # grid point (batch * grid points), so large statevectors are prohibitive.
+    # layers is then raised to hit the budget.
+    for nq in range(2, min(6, MAX_QUBITS) + 1):
+        for L in range(1, 201):
+            total = nq * (2 * width + 1 + 3 * L) + width
+            if best is None or abs(total - budget) < abs(best[0] - budget):
+                best = (total, nq, L)
+    return best
+
+
+def build_feature_map_adapter(
+    name: str,
+    base: BaseOperator,
+    budget: float = DEFAULT_BUDGET,
+    n_qubits: int = DEFAULT_QUBITS,
+    layers: int = DEFAULT_LAYERS,
+    safety_fraction: float = 0.25,
+) -> nn.Module:
+    """Build one feature-map adapter sized to ``budget``."""
+    width = base.width
+    if name == "mlp_fm":
+        hidden = max(1, int(round((budget - width) / float(2 * width + 1))))
+        return MLPFeatureMapAdapter(width=width, hidden=hidden)
+    if name == "fourier_fm":
+        k = max(1, int(round((budget - width) / float(2 * width + 2))))
+        return FourierFeatureMapAdapter(width=width, k=k)
+    if name == "lora_fm":
+        rank = max(1, int(round(budget / float(2 * width))))
+        return LoRAFeatureMapAdapter(width=width, rank=rank)
+    if name == "quantum_fm":
+        return QuantumFeatureMapAdapter(
+            width=width,
+            n_qubits=n_qubits,
+            layers=layers,
+            budget=budget,
+            safety_fraction=safety_fraction,
+        )
+    if name == "quantum_ablated_fm":
+        return QuantumFeatureMapAblatedAdapter(
+            width=width,
+            n_qubits=n_qubits,
+            layers=layers,
+            budget=budget,
+            safety_fraction=safety_fraction,
+        )
+    raise ValueError(f"unknown feature-map adapter {name!r}")
