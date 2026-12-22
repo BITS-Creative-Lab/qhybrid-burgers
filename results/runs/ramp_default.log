@@ -1,0 +1,29 @@
+{
+  "host": "Vaibhav",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+  "ram_total_bytes": 16783052800,
+  "ram_available_bytes": 8034996224,
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+      "total_bytes": 8546942976,
+      "free_bytes": 7481589760,
+      "backend": "nvidia-smi"
+    }
+  ],
+  "limits": {
+    "cpu_threads": 24,
+    "ram_budget_bytes": 4820997734,
+    "max_qubits_cpu": 27,
+    "gpu_budget_bytes": [
+      4488953856
+    ],
+    "max_qubits_gpu": 27
+  },
+  "safe_fraction": 0.6
+}
+Burgers stopped: reached cap | largest grid: 4096
+Qubits stopped: memory budget | largest: 26
+Report written to results\Vaibhav_report.json
