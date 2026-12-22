@@ -1,0 +1,27 @@
+{
+  "device": "gpu-cupy",
+  "pool_limit_gib": 4.0,
+  "largest_ok_qubits": 26,
+  "stop_reason": "out of memory (caught) at 27 qubits",
+  "last_steps": [
+    {
+      "qubits": 24,
+      "seconds": 0.141,
+      "bytes": 738197504,
+      "measured_peak_bytes": 738197504
+    },
+    {
+      "qubits": 25,
+      "seconds": 0.281,
+      "bytes": 1476395008,
+      "measured_peak_bytes": 1476395008
+    },
+    {
+      "qubits": 26,
+      "seconds": 0.562,
+      "bytes": 2952790016,
+      "measured_peak_bytes": 2952790016
+    }
+  ]
+}
+PASS: out-of-memory was caught live and the run ended cleanly
