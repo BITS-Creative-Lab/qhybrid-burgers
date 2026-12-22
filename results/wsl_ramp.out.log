@@ -1,0 +1,29 @@
+{
+  "host": "Prady",
+  "os": "Linux-6.18.58.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+  "cpu": "x86_64",
+  "ram_total_bytes": 12543864832,
+  "ram_available_bytes": 11823972352,
+  "gpus": [
+    {
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+      "total_bytes": 8585740288,
+      "free_bytes": 7757365248,
+      "backend": "nvidia-smi"
+    }
+  ],
+  "limits": {
+    "cpu_threads": 12,
+    "ram_budget_bytes": 7094383411,
+    "max_qubits_cpu": 28,
+    "gpu_budget_bytes": [
+      4654419148
+    ],
+    "max_qubits_gpu": 27
+  },
+  "safe_fraction": 0.6
+}
+Burgers stopped: reached cap | largest grid: 4096
+Qubits stopped: time budget (predicted next step too long) | largest: 27
+Report written to results/Prady_report.json

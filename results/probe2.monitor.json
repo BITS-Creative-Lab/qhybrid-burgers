@@ -1,0 +1,21 @@
+{
+  "cmd": [
+    ".\\.venv\\Scripts\\python.exe",
+    "burgers\\oom_probe.py",
+    "2"
+  ],
+  "returncode": 0,
+  "elapsed_s": 7.05,
+  "samples": 12,
+  "killed_by_monitor": null,
+  "ram_total_bytes": 34070192128,
+  "min_available_bytes": 12232077312,
+  "min_available_pct": 35.9,
+  "peak_gpu_temp_c": 44.78,
+  "peak_vram_used_mib": {
+    "0": 2052.0
+  },
+  "vram_total_mib": {
+    "0": 8188.0
+  }
+}

@@ -1,0 +1,24 @@
+test_negative_last_step_does_not_loosen_guard (test_harness.Clock.test_negative_last_step_does_not_loosen_guard) ... ok
+test_oom_is_caught_when_allocation_fails (test_harness.Clock.test_oom_is_caught_when_allocation_fails) ... ok
+test_wall_clock_going_backwards_is_harmless (test_harness.Clock.test_wall_clock_going_backwards_is_harmless) ... ok
+test_free_ram_low (test_harness.Guards.test_free_ram_low) ... ok
+test_gpu_temperature (test_harness.Guards.test_gpu_temperature) ... ok
+test_memory_budget (test_harness.Guards.test_memory_budget) ... ok
+test_qubit_ramp_runs (test_harness.Guards.test_qubit_ramp_runs) ... ok
+test_time_budget (test_harness.Guards.test_time_budget) ... ok
+test_guard_prevents_crash_under_hard_limit (test_harness.HardLimit.test_guard_prevents_crash_under_hard_limit) ... ok
+test_without_guard_oom_is_caught_not_crash (test_harness.HardLimit.test_without_guard_oom_is_caught_not_crash) ... ok
+test_probe_keys (test_harness.Probe.test_probe_keys) ... ok
+test_unknown_ram_falls_back (test_harness.Probe.test_unknown_ram_falls_back) ... ok
+test_gpu_path_measures_peak_and_frees_pool (test_harness.QubitRamp.test_gpu_path_measures_peak_and_frees_pool) ... ok
+test_push_to_limit_ends_on_a_real_guard (test_harness.QubitRamp.test_push_to_limit_ends_on_a_real_guard) ... ok
+test_steps_one_qubit (test_harness.QubitRamp.test_steps_one_qubit) ... ok
+test_deterministic (test_harness.Solver.test_deterministic) ... ok
+test_finite_across_regimes (test_harness.Solver.test_finite_across_regimes) ... ok
+test_grid_convergence (test_harness.Solver.test_grid_convergence) ... ok
+test_mean_conserved_and_energy_decays (test_harness.Solver.test_mean_conserved_and_energy_decays) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 14.169s
+
+OK
