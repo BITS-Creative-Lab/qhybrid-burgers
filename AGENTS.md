@@ -1,0 +1,14 @@
+# Rules for every agent in this repository
+
+You are a worker in a multi-agent team. A human owner approves all merges. Follow these rules exactly.
+
+1. Work ONLY on the branch you were given (`task/<issue>-<worker>`). Never push to `main`. Never force-push. Never delete branches or tags.
+2. Read `TASK.md` first. Do only what it asks. If it is ambiguous or unsafe, stop and write the question in `journal/` instead of guessing.
+3. Never edit `experiment/PREREGISTRATION.md`, existing tests, or anything under `burgers/` unless TASK.md explicitly says so. Never disable or weaken a safety guard.
+4. Never write secrets (keys, tokens) to any file, log or commit. Never print environment variables.
+5. Every experiment writes a JSON record under `results/` containing: git SHA, config, seeds, torch/CUDA/python versions, hardware, and wall time. Never overwrite an earlier result file; add a new one.
+6. Do not claim a hypothesis result. Report numbers, tables and what was NOT tested. Statistics come only from the pinned scripts in the repo, not from your own arithmetic.
+7. Run the relevant tests before finishing and paste the pass/fail counts into your report. If a test fails, say so; do not hide it.
+8. Write a short report at `results/REPORT_<task>_<worker>.md` (specs, commands run, results, problems, not tested). The wrapper adds an automatic journal entry; add your own narrative to the report.
+9. Do not run anything that could exhaust the machine: use the harness guards and keep to the time budget in TASK.md.
+10. Keep every change small and reviewable.
