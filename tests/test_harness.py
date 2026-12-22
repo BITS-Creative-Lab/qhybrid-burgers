@@ -95,6 +95,48 @@ class QubitRamp(unittest.TestCase):
         self.assertGreaterEqual(pool.freed, len(out))
 
 
+class Clock(unittest.TestCase):
+    def test_wall_clock_going_backwards_is_harmless(self):
+        import time
+        seq = iter(range(10**6, 0, -1000))
+        orig = time.time
+        time.time = lambda: next(seq)
+        try:
+            out, dev, why = rb.ramp_qubits(LIM, 20)
+        finally:
+            time.time = orig
+        self.assertTrue(all(r["seconds"] >= 0 for r in out))
+
+    def test_negative_last_step_does_not_loosen_guard(self):
+        self.assertIsNone(rb.guard(2**40, 1, rb.time.monotonic(), 100, last_s=-5.0))
+        self.assertIn("time budget", rb.guard(2**40, 1, rb.time.monotonic(), 10, last_s=100.0))
+
+    def test_oom_is_caught_when_allocation_fails(self):
+        import types
+        class Pool:
+            def total_bytes(s): return 0
+            def free_all_blocks(s): pass
+        fake = types.ModuleType("cupy")
+        def zeros(n, dtype=None):
+            if n > 2 ** 12:
+                raise MemoryError("simulated pool limit")
+            return np.zeros(n, dtype=dtype)
+        fake.zeros, fake.complex64 = zeros, np.complex64
+        fake.abs, fake.sum = np.abs, np.sum
+        fake.get_default_memory_pool = lambda: Pool()
+        sys.modules["cupy"] = fake
+        orig = rb.guard
+        rb.guard = lambda *a, **k: None
+        try:
+            lim = {"max_qubits_gpu": 20, "gpu_budget_bytes": [2**40], "ram_budget_bytes": 2**40}
+            out, dev, why = rb.ramp_qubits(lim, 30)
+        finally:
+            rb.guard = orig
+            del sys.modules["cupy"]
+        self.assertEqual(why, "out of memory (caught) at 13 qubits")
+        self.assertEqual(out[-1]["qubits"], 12)
+
+
 class Probe(unittest.TestCase):
     def test_probe_keys(self):
         p = hp.probe()
