@@ -1,0 +1,207 @@
+"""Worker daemon. Polls GitHub for tasks, runs OpenCode with model failover, opens a PR.
+Idle cost: one HTTP request per poll and ZERO LLM tokens.
+
+  python agent/agentd.py --check       verify token, repo access, opencode, models, GPU
+  python agent/agentd.py --init-repo   (owner, once) create labels and the roster issue
+  python agent/agentd.py --once        poll once
+  python agent/agentd.py               run forever
+"""
+import argparse, base64, datetime as dt, json, os, platform, re, shutil, subprocess, sys, time, uuid
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import failover as F
+import routing as R
+from ghapi import GH
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+LABELS = {"agent-task": "0e8a16", "roster": "5319e7", "worker-offline": "d93f0b", "needs:gpu": "fbca04",
+          "state:claimed": "c5def5", "state:running": "1d76db", "state:done": "0e8a16",
+          "state:failed": "b60205", "state:blocked": "e99695", "p0": "b60205", "p1": "fbca04", "p2": "c2e0c6"}
+COOLDOWNS = {}
+
+
+def now_iso(): return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+def log(*a): print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+
+def load_config():
+    cfg = json.load(open(os.path.join(HERE, "config.example.json")))
+    p = os.path.join(HERE, "config.json")
+    if os.path.exists(p): cfg.update(json.load(open(p)))
+    return cfg
+
+
+def gpu_info():
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=15).stdout.strip().splitlines()
+        return [(l.split(",")[0].strip(), float(l.split(",")[1]) / 1024) for l in out if "," in l]
+    except Exception:
+        return []
+
+
+def make_profile(cfg, login):
+    g = gpu_info()
+    wid = cfg["worker_name"] or f"{login}-{platform.node()}"
+    return {"id": re.sub(r"[^A-Za-z0-9_.-]", "-", wid).lower(), "login": login, "host": platform.node(),
+            "os": platform.system(), "gpus": [n for n, _ in g], "vram_gb": round(max([v for _, v in g] or [0]), 1)}
+
+
+def hb_body(p, status, task=None):
+    meta = {**p, "status": status, "task": task, "ts": now_iso()}
+    return (f"<!--worker:{json.dumps(meta)}-->\n**{p['id']}** - {status}" + (f" (issue #{task})" if task else "")
+            + f"\nGPU: {', '.join(p['gpus']) or 'none'} ({p['vram_gb']} GB) | seen {meta['ts']}")
+
+
+class Roster:
+    def __init__(self, gh, p):
+        self.gh, self.p, self.cid, self.n = gh, p, None, None
+        r = gh.get("/issues", labels="roster", state="open", per_page=1)
+        if not r: raise RuntimeError("roster issue missing; owner must run --init-repo")
+        self.n = r[0]["number"]
+        for c in gh.get(f"/issues/{self.n}/comments", per_page=100):
+            if f'"id": "{p["id"]}"' in c["body"].split("-->")[0]: self.cid = c["id"]
+
+    def beat(self, status, task=None):
+        body = hb_body(self.p, status, task)
+        if self.cid: self.gh.patch(f"/issues/comments/{self.cid}", {"body": body})
+        else: self.cid = self.gh.post(f"/issues/{self.n}/comments", {"body": body})["id"]
+
+
+def git(cfg, token, cwd, *args):
+    hdr = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    r = subprocess.run(["git", "-c", f"http.extraheader=AUTHORIZATION: basic {hdr}", *args], cwd=cwd,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode: raise RuntimeError(f"git {args[0]} failed: {r.stderr.strip()[-400:].replace(token, '***')}")
+    return r.stdout.strip()
+
+
+def set_state(gh, n, state):
+    for s in R.BUSY:
+        if s != state:
+            try: gh.req("DELETE", f"/issues/{n}/labels/{s.replace(':', '%3A')}")
+            except Exception: pass
+    gh.post(f"/issues/{n}/labels", {"labels": [state]})
+
+
+def try_claim(gh, p, issue):
+    n = issue["number"]
+    c = gh.post(f"/issues/{n}/comments", {"body": f"CLAIM {p['id']} {uuid.uuid4().hex[:8]}"})
+    time.sleep(6)
+    if R.claim_winner(gh.get(f"/issues/{n}/comments", per_page=100)) != p["id"]:
+        try: gh.req("DELETE", f"/issues/comments/{c['id']}")
+        except Exception: pass
+        return False
+    set_state(gh, n, "state:claimed")
+    return True
+
+
+def run_task(cfg, gh, token, p, issue):
+    n, spec = issue["number"], R.parse_labels(R.label_names(issue))
+    wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"issue-{n}-{p['id']}")
+    if os.path.exists(wd): shutil.rmtree(wd, ignore_errors=True)
+    os.makedirs(os.path.dirname(wd), exist_ok=True)
+    git(cfg, token, ".", "clone", f"https://github.com/{cfg['repo']}.git", wd)
+    branch = f"task/{n}-{p['id']}"
+    git(cfg, token, wd, "checkout", "-b", branch, f"origin/{spec['base']}")
+    git(cfg, token, wd, "config", "user.name", f"council-{p['id']}")
+    git(cfg, token, wd, "config", "user.email", f"council-{p['id']}@users.noreply.github.com")
+    open(os.path.join(wd, "TASK.md"), "w", encoding="utf-8").write(f"# Task #{n}: {issue['title']}\n\n{issue['body'] or ''}\n")
+    open(os.path.join(wd, ".git", "info", "exclude"), "a").write("\nTASK.md\n")
+    prompt = "Read AGENTS.md and TASK.md in this repo and carry out the task exactly. Follow every rule in AGENTS.md."
+    opencode = shutil.which(cfg["opencode_cmd"]) or cfg["opencode_cmd"]
+    chain = F.build_chain(cfg["model_patterns"], F.available_models(opencode), cfg["explicit_chain"], cfg["per_pattern"])
+
+    def run(model, attempt):
+        cmd = [opencode, "run", "--model", model] + (["--continue"] if attempt else []) + [prompt]
+        try:
+            r = subprocess.run(cmd, cwd=wd, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=cfg["max_task_minutes"] * 60)
+            return r.returncode, (r.stdout or "") + (r.stderr or "")
+        except subprocess.TimeoutExpired:
+            return 124, "TIMEOUT"
+
+    t0 = time.time()
+    res = F.run_with_failover(chain, run, COOLDOWNS, cfg["cooldown_minutes"] * 60, cfg["max_wait_minutes"] * 60)
+    mins = round((time.time() - t0) / 60, 1)
+    today = dt.date.today().isoformat()
+    jp = f"journal/{today}_{p['id']}_issue{n}.md"
+    os.makedirs(os.path.join(wd, "journal"), exist_ok=True)
+    open(os.path.join(wd, jp), "w", encoding="utf-8").write(
+        f"# {today} {p['id']} - issue #{n}: {issue['title']}\n\n- worker: {p['id']} ({p['os']}, GPU: {', '.join(p['gpus']) or 'none'})\n"
+        f"- base: {spec['base']} @ {git(cfg, token, wd, 'rev-parse', '--short', 'HEAD')}\n- models tried: {', '.join(res['used'])}\n"
+        f"- finished with: {res['model']}\n- wall time: {mins} min\n- python: {sys.version.split()[0]}\n\n"
+        f"## Agent output (tail)\n\n```\n{res['output'][-1500:]}\n```\n")
+    git(cfg, token, wd, "add", "-A")
+    if not git(cfg, token, wd, "status", "--porcelain"):
+        return {"pr": None, "mins": mins, "used": res["used"]}
+    git(cfg, token, wd, "commit", "-m", f"Task #{n}: {issue['title']} [{p['id']}, {res['model']}]")
+    git(cfg, token, wd, "push", "origin", branch)
+    pr = gh.post("/pulls", {"title": f"Task #{n}: {issue['title']}", "head": branch, "base": spec["base"],
+                            "body": f"Refs #{n}. Worker `{p['id']}`, models: {', '.join(res['used'])}, {mins} min.\nJournal: `{jp}`. Not merged; needs review."})
+    return {"pr": pr["html_url"], "mins": mins, "used": res["used"]}
+
+
+def handle(cfg, gh, token, p, issue, roster):
+    n = issue["number"]
+    set_state(gh, n, "state:running"); roster.beat("busy", n)
+    try:
+        r = run_task(cfg, gh, token, p, issue)
+        set_state(gh, n, "state:done")
+        gh.post(f"/issues/{n}/comments", {"body": f"Done by `{p['id']}` in {r['mins']} min. PR: {r['pr'] or 'no changes'}. Models: {', '.join(r['used'])}"})
+    except F.Blocked as e:
+        set_state(gh, n, "state:blocked"); gh.post(f"/issues/{n}/comments", {"body": f"Blocked on `{p['id']}`: {e}. Post `RESET` to retry."})
+    except Exception as e:
+        set_state(gh, n, "state:failed"); gh.post(f"/issues/{n}/comments", {"body": f"Failed on `{p['id']}`: {str(e)[-1500:]}\nPost `RESET` to retry."})
+    roster.beat("idle")
+
+
+def check(cfg, token):
+    gh = GH(cfg["repo"], token)
+    me = gh.req("GET", "https://api.github.com/user")["login"]
+    gh.get("")
+    p = make_profile(cfg, me)
+    oc = shutil.which(cfg["opencode_cmd"])
+    models = F.available_models(oc or cfg["opencode_cmd"])
+    chain = F.build_chain(cfg["model_patterns"], models, cfg["explicit_chain"], cfg["per_pattern"])
+    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain}, indent=2))
+    if not chain: print("WARNING: empty model chain - run `opencode auth login`, then edit model_patterns in agent/config.json")
+
+
+def init_repo(cfg, token):
+    gh = GH(cfg["repo"], token)
+    for name, color in LABELS.items():
+        try: gh.post("/labels", {"name": name, "color": color})
+        except Exception: pass
+    if not gh.get("/issues", labels="roster", state="open", per_page=1):
+        gh.post("/issues", {"title": "Worker roster", "labels": ["roster"], "body": "One comment per worker, edited in place by each agent daemon. Do not edit."})
+    print("labels and roster ready")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true"); ap.add_argument("--init-repo", action="store_true"); ap.add_argument("--once", action="store_true")
+    a = ap.parse_args()
+    cfg = load_config()
+    token = os.environ.get(cfg["token_env"])
+    if not token: sys.exit(f"set environment variable {cfg['token_env']} to your fine-grained GitHub token")
+    if a.check: return check(cfg, token)
+    if a.init_repo: return init_repo(cfg, token)
+    gh = GH(cfg["repo"], token)
+    p = make_profile(cfg, gh.req("GET", "https://api.github.com/user")["login"])
+    roster = Roster(gh, p); roster.beat("idle")
+    log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s")
+    last = time.time()
+    while True:
+        try:
+            if time.time() - last > cfg["heartbeat_minutes"] * 60: roster.beat("idle"); last = time.time()
+            issue = R.pick(p, gh.get("/issues", labels="agent-task", state="open", per_page=50))
+            if issue and try_claim(gh, p, issue):
+                handle(cfg, gh, token, p, issue, roster); last = time.time()
+        except Exception as e:
+            log("loop error:", str(e)[:200])
+        if a.once: return
+        time.sleep(cfg["poll_seconds"])
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,15 @@
+{
+  "repo": "prady4the4bady/qhybrid-burgers",
+  "token_env": "COUNCIL_GH_TOKEN",
+  "worker_name": "",
+  "poll_seconds": 60,
+  "heartbeat_minutes": 10,
+  "max_task_minutes": 90,
+  "work_dir": "~/council-work",
+  "opencode_cmd": "opencode",
+  "model_patterns": ["opencode/*free*", "nvidia/*", "openrouter/*:free"],
+  "explicit_chain": [],
+  "per_pattern": 3,
+  "cooldown_minutes": 15,
+  "max_wait_minutes": 30
+}
