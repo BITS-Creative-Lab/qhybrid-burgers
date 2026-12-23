@@ -12,3 +12,5 @@ You are a worker in a multi-agent team. A human owner approves all merges. Follo
 8. Write a short report at `results/REPORT_<task>_<worker>.md` (specs, commands run, results, problems, not tested). The wrapper adds an automatic journal entry; add your own narrative to the report.
 9. Do not run anything that could exhaust the machine: use the harness guards and keep to the time budget in TASK.md.
 10. Keep every change small and reviewable.
+11. On Windows workers the shell is PowerShell: use `Get-ChildItem`, not `ls -la`, and avoid Unix-only commands.
+12. Never edit anything under `agent/` or `.github/`. The wrapper blocks commits that touch them.

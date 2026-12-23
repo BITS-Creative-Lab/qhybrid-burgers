@@ -6,10 +6,11 @@ Idle cost: one HTTP request per poll and ZERO LLM tokens.
   python agent/agentd.py --once        poll once
   python agent/agentd.py               run forever
 """
-import argparse, base64, datetime as dt, json, os, platform, re, shutil, subprocess, sys, time, uuid
+import argparse, base64, datetime as dt, json, os, platform, re, shutil, signal, subprocess, sys, time, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import failover as F
 import routing as R
+import safety as S
 from ghapi import GH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -95,6 +96,25 @@ def try_claim(gh, p, issue):
     return True
 
 
+def kill_tree(proc):
+    """Kill the agent and every child it started (taskkill /T on Windows, process group elsewhere)."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except Exception:
+        try: proc.kill()
+        except Exception: pass
+
+
+def agent_env(cfg):
+    """Environment for the agent process: the GitHub token is removed so the model cannot read or leak it."""
+    env = {k: v for k, v in os.environ.items() if k != cfg["token_env"]}
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    return env
+
+
 def run_task(cfg, gh, token, p, issue):
     n, spec = issue["number"], R.parse_labels(R.label_names(issue))
     wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"issue-{n}-{p['id']}")
@@ -110,15 +130,21 @@ def run_task(cfg, gh, token, p, issue):
     prompt = "Read AGENTS.md and TASK.md in this repo and carry out the task exactly. Follow every rule in AGENTS.md."
     opencode = shutil.which(cfg["opencode_cmd"]) or cfg["opencode_cmd"]
     chain = F.build_chain(cfg["model_patterns"], F.available_models(opencode), cfg["explicit_chain"], cfg["per_pattern"])
+    env = agent_env(cfg)
 
     def run(model, attempt):
         cmd = [opencode, "run", "--model", model] + (["--continue"] if attempt else []) + [prompt]
+        kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+        proc = subprocess.Popen(cmd, cwd=wd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **kw)
         try:
-            r = subprocess.run(cmd, cwd=wd, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                               timeout=cfg["max_task_minutes"] * 60)
-            return r.returncode, (r.stdout or "") + (r.stderr or "")
+            out, _ = proc.communicate(timeout=cfg["max_task_minutes"] * 60)
+            return proc.returncode, out or ""
         except subprocess.TimeoutExpired:
-            return 124, "TIMEOUT"
+            kill_tree(proc)
+            try: out, _ = proc.communicate(timeout=15)
+            except Exception: out = ""
+            return 124, "TIMEOUT " + (out or "")[-500:]
 
     t0 = time.time()
     res = F.run_with_failover(chain, run, COOLDOWNS, cfg["cooldown_minutes"] * 60, cfg["max_wait_minutes"] * 60)
@@ -126,12 +152,16 @@ def run_task(cfg, gh, token, p, issue):
     today = dt.date.today().isoformat()
     jp = f"journal/{today}_{p['id']}_issue{n}.md"
     os.makedirs(os.path.join(wd, "journal"), exist_ok=True)
+    tail = S.clean(res["output"], [token])[-1500:]
     open(os.path.join(wd, jp), "w", encoding="utf-8").write(
         f"# {today} {p['id']} - issue #{n}: {issue['title']}\n\n- worker: {p['id']} ({p['os']}, GPU: {', '.join(p['gpus']) or 'none'})\n"
         f"- base: {spec['base']} @ {git(cfg, token, wd, 'rev-parse', '--short', 'HEAD')}\n- models tried: {', '.join(res['used'])}\n"
         f"- finished with: {res['model']}\n- wall time: {mins} min\n- python: {sys.version.split()[0]}\n\n"
-        f"## Agent output (tail)\n\n```\n{res['output'][-1500:]}\n```\n")
+        f"## Agent output (tail)\n\n```\n{tail}\n```\n")
     git(cfg, token, wd, "add", "-A")
+    staged = git(cfg, token, wd, "-c", "core.quotepath=off", "diff", "--cached", "--name-only", "-z")
+    problems = S.audit(wd, [x for x in staged.split("\0") if x], [token])
+    if problems: raise RuntimeError("commit blocked by safety audit: " + "; ".join(problems))
     if not git(cfg, token, wd, "status", "--porcelain"):
         return {"pr": None, "mins": mins, "used": res["used"]}
     git(cfg, token, wd, "commit", "-m", f"Task #{n}: {issue['title']} [{p['id']}, {res['model']}]")
@@ -149,9 +179,9 @@ def handle(cfg, gh, token, p, issue, roster):
         set_state(gh, n, "state:done")
         gh.post(f"/issues/{n}/comments", {"body": f"Done by `{p['id']}` in {r['mins']} min. PR: {r['pr'] or 'no changes'}. Models: {', '.join(r['used'])}"})
     except F.Blocked as e:
-        set_state(gh, n, "state:blocked"); gh.post(f"/issues/{n}/comments", {"body": f"Blocked on `{p['id']}`: {e}. Post `RESET` to retry."})
+        set_state(gh, n, "state:blocked"); gh.post(f"/issues/{n}/comments", {"body": f"Blocked on `{p['id']}`: {S.clean(str(e), [token])}. Post `RESET` to retry."})
     except Exception as e:
-        set_state(gh, n, "state:failed"); gh.post(f"/issues/{n}/comments", {"body": f"Failed on `{p['id']}`: {str(e)[-1500:]}\nPost `RESET` to retry."})
+        set_state(gh, n, "state:failed"); gh.post(f"/issues/{n}/comments", {"body": f"Failed on `{p['id']}`: {S.clean(str(e), [token])[-1500:]}\nPost `RESET` to retry."})
     roster.beat("idle")
 
 
@@ -198,7 +228,7 @@ def main():
             if issue and try_claim(gh, p, issue):
                 handle(cfg, gh, token, p, issue, roster); last = time.time()
         except Exception as e:
-            log("loop error:", str(e)[:200])
+            log("loop error:", S.clean(str(e), [token])[:200])
         if a.once: return
         time.sleep(cfg["poll_seconds"])
 
