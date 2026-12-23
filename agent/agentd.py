@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import failover as F
 import routing as R
 import safety as S
+import fsutil
 from ghapi import GH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -84,6 +85,19 @@ def set_state(gh, n, state):
     gh.post(f"/issues/{n}/labels", {"labels": [state]})
 
 
+def apply_resets(gh, issues):
+    """A trusted RESET newer than the last failure clears state:failed / state:blocked so the task can be claimed again."""
+    for i in issues:
+        if not (R.label_names(i) & R.RETRYABLE) or i.get("author_association") not in R.TRUSTED: continue
+        n = i["number"]
+        if R.reset_pending(gh.get(f"/issues/{n}/comments", per_page=100)):
+            for s in R.RETRYABLE:
+                try: gh.req("DELETE", f"/issues/{n}/labels/{s.replace(':', '%3A')}")
+                except Exception: pass
+            R.strip_busy(i)
+            log("reset applied to issue", n)
+
+
 def try_claim(gh, p, issue):
     n = issue["number"]
     c = gh.post(f"/issues/{n}/comments", {"body": f"CLAIM {p['id']} {uuid.uuid4().hex[:8]}"})
@@ -118,7 +132,7 @@ def agent_env(cfg):
 def run_task(cfg, gh, token, p, issue):
     n, spec = issue["number"], R.parse_labels(R.label_names(issue))
     wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"issue-{n}-{p['id']}")
-    if os.path.exists(wd): shutil.rmtree(wd, ignore_errors=True)
+    fsutil.rmtree_force(wd)
     os.makedirs(os.path.dirname(wd), exist_ok=True)
     git(cfg, token, ".", "clone", f"https://github.com/{cfg['repo']}.git", wd)
     branch = f"task/{n}-{p['id']}"
@@ -224,7 +238,9 @@ def main():
     while True:
         try:
             if time.time() - last > cfg["heartbeat_minutes"] * 60: roster.beat("idle"); last = time.time()
-            issue = R.pick(p, gh.get("/issues", labels="agent-task", state="open", per_page=50))
+            issues = gh.get("/issues", labels="agent-task", state="open", per_page=50)
+            apply_resets(gh, issues)
+            issue = R.pick(p, issues)
             if issue and try_claim(gh, p, issue):
                 handle(cfg, gh, token, p, issue, roster); last = time.time()
         except Exception as e:
