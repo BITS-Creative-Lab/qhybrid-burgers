@@ -12,6 +12,7 @@ import failover as F
 import routing as R
 import safety as S
 import fsutil
+import proc_runner
 from ghapi import GH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -149,16 +150,7 @@ def run_task(cfg, gh, token, p, issue):
     def run(model, attempt):
         cmd = [opencode, "run", "--model", model] + (["--continue"] if attempt else []) + [prompt]
         kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-        proc = subprocess.Popen(cmd, cwd=wd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", **kw)
-        try:
-            out, _ = proc.communicate(timeout=cfg["max_task_minutes"] * 60)
-            return proc.returncode, out or ""
-        except subprocess.TimeoutExpired:
-            kill_tree(proc)
-            try: out, _ = proc.communicate(timeout=15)
-            except Exception: out = ""
-            return 124, "TIMEOUT " + (out or "")[-500:]
+        return proc_runner.run_agent(cmd, wd, env, cfg["max_task_minutes"] * 60, kw, kill_tree)
 
     t0 = time.time()
     res = F.run_with_failover(chain, run, COOLDOWNS, cfg["cooldown_minutes"] * 60, cfg["max_wait_minutes"] * 60)
