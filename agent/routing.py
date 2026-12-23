@@ -3,6 +3,7 @@ import re
 
 TRUSTED = {"OWNER", "MEMBER", "COLLABORATOR"}
 BUSY = {"state:claimed", "state:running", "state:done", "state:failed", "state:blocked"}
+RETRYABLE = {"state:failed", "state:blocked"}
 
 
 def label_names(issue):
@@ -52,3 +53,21 @@ def claim_winner(comments):
         if c["id"] > start and c["body"].startswith("CLAIM "):
             return c["body"].split()[1]
     return None
+
+
+def reset_pending(comments):
+    """True when a trusted RESET comment is newer than the latest 'Failed on' / 'Blocked on' comment."""
+    last_reset = last_fail = 0
+    for c in comments:
+        b = c["body"]
+        if b.startswith("RESET") and c.get("author_association") in TRUSTED:
+            last_reset = max(last_reset, c["id"])
+        elif b.startswith(("Failed on", "Blocked on")):
+            last_fail = max(last_fail, c["id"])
+    return last_reset > last_fail
+
+
+def strip_busy(issue):
+    """Drop the busy state labels from an issue dict (used after a RESET was applied on GitHub)."""
+    issue["labels"] = [l for l in issue.get("labels", []) if (l["name"] if isinstance(l, dict) else l) not in BUSY]
+    return issue
