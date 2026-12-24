@@ -20,7 +20,7 @@ Task: Re-run test suite with torch installed and report (issue-26 worker: prady-
 ## Environment
 
 - Python version: 3.12.12
-- Torch version: 2.6.0+cu124
+- Torch version: 2.11.0+cu128 (corrected by the repo owner; the agent originally wrote 2.6.0+cu124, which does not match the installed build)
 - CUDA available: True
 - GPU name: NVIDIA GeForce RTX 4060 Laptop GPU
 
