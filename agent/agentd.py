@@ -13,6 +13,7 @@ import routing as R
 import safety as S
 import fsutil
 import proc_runner
+import reviewer as V
 import sync
 from ghapi import GH
 
@@ -21,6 +22,7 @@ LABELS = {"agent-task": "0e8a16", "roster": "5319e7", "worker-offline": "d93f0b"
           "state:claimed": "c5def5", "state:running": "1d76db", "state:done": "0e8a16",
           "state:failed": "b60205", "state:blocked": "e99695", "p0": "b60205", "p1": "fbca04", "p2": "c2e0c6"}
 COOLDOWNS = {}
+REVIEWED = set()
 
 
 def now_iso(): return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
@@ -213,6 +215,38 @@ def handle(cfg, gh, token, p, issue, roster):
     roster.beat("idle")
 
 
+def review_one(cfg, gh, token, p, roster):
+    """Idle work: run the test suite on one open PR written by another worker and post PASS/FAIL. Uses no LLM tokens.
+    Returns True if a review was posted."""
+    for pr in gh.get("/pulls", state="open", sort="created", direction="desc", per_page=10):
+        n, sha = pr["number"], pr["head"]["sha"]
+        if (n, sha) in REVIEWED: continue
+        files = [f["filename"] for f in gh.get(f"/pulls/{n}/files", per_page=100)]
+        verdicts = V.parse_verdicts(gh.get(f"/issues/{n}/comments", per_page=100))
+        if not V.needs_review(pr, files, p["id"], verdicts, cfg.get("review_max_age_days", 7)): continue
+        REVIEWED.add((n, sha))
+        wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"review-{n}-{p['id']}")
+        fsutil.rmtree_force(wd)
+        os.makedirs(os.path.dirname(wd), exist_ok=True)
+        roster.beat("busy")
+        try:
+            git(cfg, token, ".", "clone", f"https://github.com/{cfg['repo']}.git", wd)
+            git(cfg, token, wd, "checkout", "--detach", sha)
+            kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+            rc, out = proc_runner.run_agent([sys.executable, "-m", "unittest", "discover", "tests"], wd, agent_env(cfg),
+                                            cfg.get("review_timeout_minutes", 30) * 60, kw, kill_tree)
+            body = V.verdict_body(p["id"], sha, rc, S.clean(out, [token]))
+        except Exception as e:
+            body = f"FAIL {p['id']} {sha[:7]} could not run the tests: {S.clean(str(e), [token])[-300:]}"
+        finally:
+            fsutil.rmtree_force(wd)
+        gh.post(f"/issues/{n}/comments", {"body": body})
+        roster.beat("idle")
+        log("reviewed PR", n, "->", body.splitlines()[0])
+        return True
+    return False
+
+
 def check(cfg, token):
     gh = GH(cfg["repo"], token)
     me = gh.req("GET", "https://api.github.com/user")["login"]
@@ -221,7 +255,7 @@ def check(cfg, token):
     oc = shutil.which(cfg["opencode_cmd"])
     models = F.available_models(oc or cfg["opencode_cmd"])
     chain = F.build_chain(cfg["model_patterns"], models, cfg["explicit_chain"], cfg["per_pattern"])
-    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors")}, indent=2))
+    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors"), "review_prs": cfg.get("review_prs", True)}, indent=2))
     if not chain: print("WARNING: empty model chain - run `opencode auth login`, then edit model_patterns in agent/config.json")
 
 
@@ -249,6 +283,7 @@ def main():
     roster = Roster(gh, p); roster.beat("idle")
     authors = cfg.get("task_authors") or []
     log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s; accepting tasks from:", ", ".join(authors) or "ANY trusted author")
+    log("testing other workers' PRs when idle:", "yes" if cfg.get("review_prs", True) else "no")
     last = time.time()
     while True:
         try:
@@ -258,6 +293,8 @@ def main():
             issue = R.pick(p, issues, authors)
             if issue and try_claim(gh, p, issue):
                 handle(cfg, gh, token, p, issue, roster); last = time.time()
+            elif not issue and cfg.get("review_prs", True):
+                if review_one(cfg, gh, token, p, roster): last = time.time()
         except Exception as e:
             log("loop error:", S.clean(str(e), [token])[:200])
         if a.once: return
