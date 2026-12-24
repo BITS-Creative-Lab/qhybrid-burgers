@@ -37,6 +37,7 @@ from experiment import REPO_ROOT, RESULTS_DIR
 from experiment.data import DEFAULT_SPLIT_SIZES, load_all
 from experiment.headroom import (
     TrainConfig,
+    load_base_instrumented,
     sweep_lr_instrumented,
 )
 from experiment.metrics import all_errors
@@ -144,6 +145,9 @@ def _adapter_record(
         "chosen_lr": chosen_lr,
         "val_metrics": val_metrics,
         "test_metrics": metrics,
+        # Same convention as experiment.headroom records: "metrics" is the TEST split.
+        # experiment/analyze.py reads metrics.shock_relative_l2.
+        "metrics": metrics,
         "wall_time_s": float(wall_time),
         "parameter_count": int(param_count),
         "base_checksum_before": base_checksum_before,
