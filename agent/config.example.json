@@ -11,5 +11,6 @@
   "explicit_chain": [],
   "per_pattern": 3,
   "cooldown_minutes": 15,
-  "max_wait_minutes": 30
+  "max_wait_minutes": 30,
+  "task_authors": ["prady4the4bady"]
 }

@@ -23,11 +23,20 @@ def parse_labels(labels):
     return r
 
 
-def eligible(worker, issue):
+def author_allowed(issue, allowed_authors):
+    """True when no allowlist is given, or the issue author's login is on it (case-insensitive)."""
+    if not allowed_authors: return True
+    login = ((issue.get("user") or {}).get("login") or "").lower()
+    return login in {a.lower() for a in allowed_authors}
+
+
+def eligible(worker, issue, allowed_authors=None):
     labels = label_names(issue)
     if "agent-task" not in labels or labels & BUSY or "pull_request" in issue:
         return False
     if issue.get("author_association") not in TRUSTED:
+        return False
+    if not author_allowed(issue, allowed_authors):
         return False
     s = parse_labels(labels)
     if s["targets"] and worker["id"] not in s["targets"]:
@@ -38,8 +47,8 @@ def eligible(worker, issue):
     return True
 
 
-def pick(worker, issues):
-    ok = [i for i in issues if eligible(worker, i)]
+def pick(worker, issues, allowed_authors=None):
+    ok = [i for i in issues if eligible(worker, i, allowed_authors)]
     ok.sort(key=lambda i: (parse_labels(label_names(i))["priority"], i["number"]))
     return ok[0] if ok else None
 
