@@ -1,0 +1,271 @@
+{
+  "schema": "analyze-1",
+  "git_sha": "4739fc8f3961d9e9f63c79114580ff6793e7fd58",
+  "in_dir": "C:\\Users\\prady\\council-work\\issue-54-prady-laptop\\results\\exp\\real",
+  "out": "C:\\Users\\prady\\council-work\\issue-54-prady-laptop\\results\\exp\\real\\analysis.json",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "adapters": [
+    "quantum_fm",
+    "quantum_ablated_fm",
+    "lora_fm",
+    "fourier_fm",
+    "mlp_fm"
+  ],
+  "n_seeds": 10,
+  "exploratory": false,
+  "decision": "success",
+  "bootstrap": {
+    "n_resamples": 10000,
+    "rng_seed": 2026,
+    "ci_level": 0.95
+  },
+  "per_seed": [
+    {
+      "seed": 0,
+      "quantum_fm": 0.4916521077798113,
+      "quantum_ablated_fm": 0.5004759015123775,
+      "lora_fm": 0.5462187376284139,
+      "fourier_fm": 0.5470547536515341,
+      "mlp_fm": 0.5327519364158035,
+      "best_classical": 0.5327519364158035,
+      "D_classical": -0.041099828635992264,
+      "D_ablated": -0.008823793732566254,
+      "D_classical_sensitivity": -0.041099828635992264,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.6.0+cu124",
+        "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "wall_time_s": 3.244228999974439
+      }
+    },
+    {
+      "seed": 1,
+      "quantum_fm": 0.49854491908149223,
+      "quantum_ablated_fm": 0.4977978493175119,
+      "lora_fm": 0.5472940779588854,
+      "fourier_fm": 0.5497115007339018,
+      "mlp_fm": 0.5318097187640449,
+      "best_classical": 0.5318097187640449,
+      "D_classical": -0.03326479968255269,
+      "D_ablated": 0.0007470697639803126,
+      "D_classical_sensitivity": -0.03326479968255269,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.6.0+cu124",
+        "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "wall_time_s": 3.3062114999920595
+      }
+    },
+    {
+      "seed": 2,
+      "quantum_fm": 0.5015151071254583,
+      "quantum_ablated_fm": 0.5024217155794551,
+      "lora_fm": 0.54476582198841,
+      "fourier_fm": 0.547932212668163,
+      "mlp_fm": 0.5434504217120872,
+      "best_classical": 0.5434504217120872,
+      "D_classical": -0.04193531458662891,
+      "D_ablated": -0.0009066084539968156,
+      "D_classical_sensitivity": -0.04193531458662891,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.6.0+cu124",
+        "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "wall_time_s": 4.010210400010692
+      }
+    },
+    {
+      "seed": 3,
+      "quantum_fm": 0.49971072535568367,
+      "quantum_ablated_fm": 0.5100961667940481,
+      "lora_fm": 0.5469758983176873,
+      "fourier_fm": 0.5503496409647112,
+      "mlp_fm": 0.5442137150785921,
+      "best_classical": 0.5442137150785921,
+      "D_classical": -0.04450298972290839,
+      "D_ablated": -0.010385441438364451,
+      "D_classical_sensitivity": -0.04450298972290839,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.6.0+cu124",
+        "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "wall_time_s": 3.3173382000240963
+      }
+    },
+    {
+      "seed": 4,
+      "quantum_fm": 0.4979562716855882,
+      "quantum_ablated_fm": 0.5243452565607062,
+      "lora_fm": 0.5476867763838121,
+      "fourier_fm": 0.5476894457193535,
+      "mlp_fm": 0.5323167437914748,
+      "best_classical": 0.5323167437914748,
+      "D_classical": -0.03436047210588655,
+      "D_ablated": -0.026388984875117982,
+      "D_classical_sensitivity": -0.03436047210588655,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.6.0+cu124",
+        "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "12.4",
+        "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "wall_time_s": 3.3346780000138097
+      }
+    },
+    {
+      "seed": 5,
+      "quantum_fm": 0.5049173892062615,
+      "quantum_ablated_fm": 0.5232486895044735,
+      "lora_fm": 0.541442130030825,
+      "fourier_fm": 0.545894169786901,
+      "mlp_fm": 0.5365578975091813,
+      "best_classical": 0.5365578975091813,
+      "D_classical": -0.031640508302919756,
+      "D_ablated": -0.01833130029821195,
+      "D_classical_sensitivity": -0.031640508302919756,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.14.1+cu130",
+        "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+        "wall_time_s": 6.7782962000001135
+      }
+    },
+    {
+      "seed": 6,
+      "quantum_fm": 0.4926860083273707,
+      "quantum_ablated_fm": 0.5220783888973175,
+      "lora_fm": 0.5514645572739226,
+      "fourier_fm": 0.5518887625969643,
+      "mlp_fm": 0.5363084432739744,
+      "best_classical": 0.5363084432739744,
+      "D_classical": -0.04362243494660373,
+      "D_ablated": -0.029392380569946808,
+      "D_classical_sensitivity": -0.04362243494660373,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.14.1+cu130",
+        "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+        "wall_time_s": 7.200232299997879
+      }
+    },
+    {
+      "seed": 7,
+      "quantum_fm": 0.5029113368503392,
+      "quantum_ablated_fm": 0.5069541742593459,
+      "lora_fm": 0.5474023517944184,
+      "fourier_fm": 0.5485770567598128,
+      "mlp_fm": 0.540391260066213,
+      "best_classical": 0.540391260066213,
+      "D_classical": -0.03747992321587379,
+      "D_ablated": -0.004042837409006683,
+      "D_classical_sensitivity": -0.03747992321587379,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.14.1+cu130",
+        "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+        "wall_time_s": 7.627642600000399
+      }
+    },
+    {
+      "seed": 8,
+      "quantum_fm": 0.4954863248308862,
+      "quantum_ablated_fm": 0.5068969215692668,
+      "lora_fm": 0.5508672525758875,
+      "fourier_fm": 0.547365032443507,
+      "mlp_fm": 0.5339084492392482,
+      "best_classical": 0.5339084492392482,
+      "D_classical": -0.03842212440836196,
+      "D_ablated": -0.011410596738380574,
+      "D_classical_sensitivity": -0.03842212440836196,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.14.1+cu130",
+        "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+        "wall_time_s": 6.880159199998161
+      }
+    },
+    {
+      "seed": 9,
+      "quantum_fm": 0.5211665697052538,
+      "quantum_ablated_fm": 0.5021599065702982,
+      "lora_fm": 0.5481885706540429,
+      "fourier_fm": 0.5476044557531601,
+      "mlp_fm": 0.5392408723311904,
+      "best_classical": 0.5392408723311904,
+      "D_classical": -0.018074302625936678,
+      "D_ablated": 0.01900666313495558,
+      "D_classical_sensitivity": -0.018074302625936678,
+      "hardware": {
+        "device": "cuda",
+        "torch_version": "2.14.1+cu130",
+        "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "cuda_available": true,
+        "cuda_version": "13.0",
+        "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+        "wall_time_s": 7.733093999999255
+      }
+    }
+  ],
+  "summary": {
+    "D_classical": {
+      "mean": -0.03644026982336647,
+      "ci": [
+        -0.04048743934085409,
+        -0.03147024690504627
+      ],
+      "ci_below_zero": true
+    },
+    "D_ablated": {
+      "mean": -0.008992821061665563,
+      "ci": [
+        -0.017209131402129794,
+        -0.0006995207307381136
+      ],
+      "ci_below_zero": true
+    },
+    "D_classical_sensitivity": {
+      "mean": -0.03644026982336647,
+      "ci": [
+        -0.04048743934085409,
+        -0.03147024690504627
+      ],
+      "ci_below_zero": true
+    }
+  }
+}
