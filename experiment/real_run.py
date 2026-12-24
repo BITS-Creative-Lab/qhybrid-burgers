@@ -111,7 +111,7 @@ def _eval_metrics(base, adapter, split, device, eval_batch: int, dx: float) -> d
                 forward_with_adapter(base, adapter, u0[start : start + eval_batch])
             )
     base.train(was_training)
-    pred = torch.cat(preds, dim=0)[:, 0, :].numpy()
+    pred = torch.cat(preds, dim=0)[:, 0, :].cpu().numpy()
     return all_errors(pred, split["uT"], dx=dx)
 
 
@@ -156,14 +156,22 @@ def _adapter_record(
     }
 
 
+def _record_path(out_dir: str, adapter_name: str, seed: int) -> str:
+    return os.path.join(out_dir, f"real_{adapter_name}_seed{seed}.json")
+
+
 def _write_record(out_dir: str, adapter_name: str, seed: int, record: dict) -> str:
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, f"real_{adapter_name}_seed{seed}.json")
+    path = _record_path(out_dir, adapter_name, seed)
     if os.path.exists(path):
         print(f"[skip] {path} already exists; not overwriting")
         return path
-    with open(path, "w", encoding="utf-8") as handle:
+    # Write to a temporary file and rename, so an interrupted run never leaves a truncated record
+    # that a later resume would mistake for a finished one.
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
         json.dump(record, handle, indent=2)
+    os.replace(tmp, path)
     print(f"[write] {path}")
     return path
 
@@ -273,6 +281,13 @@ def main(argv=None) -> int:
 
     config = _build_config(args)
     device = resolve_device(config.device)
+    if torch.device(device).type == "cpu" and torch.cuda.is_available():
+        # experiment.headroom's sweep picks CUDA whenever it exists and ignores config.device,
+        # so a CPU-loaded base would meet CUDA inputs mid-run. Refuse instead of failing late.
+        raise SystemExit(
+            "CUDA is available but the device resolved to cpu; the LR sweep would still use CUDA. "
+            "Use --device auto or cuda, or hide the GPU with CUDA_VISIBLE_DEVICES=''."
+        )
 
     # Load the frozen base once and pin its checksum before any run.
     base = load_base_instrumented(config, device)
@@ -313,12 +328,20 @@ def main(argv=None) -> int:
     started_all = time.perf_counter()
     for seed in args.seeds:
         # no_adapter reference (recorded for every seed).
-        record = dict(record_template)
-        record["seed"] = int(seed)
-        record.update(run_no_adapter(seed, config, base, device, data))
-        _write_record(args.out_dir, NO_ADAPTER, seed, record)
+        if os.path.exists(_record_path(args.out_dir, NO_ADAPTER, seed)):
+            print(f"[skip] {_record_path(args.out_dir, NO_ADAPTER, seed)} already exists; not recomputing")
+        else:
+            record = dict(record_template)
+            record["seed"] = int(seed)
+            record.update(run_no_adapter(seed, config, base, device, data))
+            _write_record(args.out_dir, NO_ADAPTER, seed, record)
 
         for adapter_name in args.adapters:
+            # Resume: decide before the expensive 4-LR sweep, not after it.
+            path = _record_path(args.out_dir, adapter_name, seed)
+            if os.path.exists(path):
+                print(f"[skip] {path} already exists; not recomputing")
+                continue
             record = dict(record_template)
             record["seed"] = int(seed)
             record.update(run_adapter(adapter_name, seed, config, base, device, data))
