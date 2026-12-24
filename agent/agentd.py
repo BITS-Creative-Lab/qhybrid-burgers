@@ -87,10 +87,11 @@ def set_state(gh, n, state):
     gh.post(f"/issues/{n}/labels", {"labels": [state]})
 
 
-def apply_resets(gh, issues):
+def apply_resets(gh, issues, allowed_authors=None):
     """A trusted RESET newer than the last failure clears state:failed / state:blocked so the task can be claimed again."""
     for i in issues:
         if not (R.label_names(i) & R.RETRYABLE) or i.get("author_association") not in R.TRUSTED: continue
+        if not R.author_allowed(i, allowed_authors): continue
         n = i["number"]
         if R.reset_pending(gh.get(f"/issues/{n}/comments", per_page=100)):
             for s in R.RETRYABLE:
@@ -220,7 +221,7 @@ def check(cfg, token):
     oc = shutil.which(cfg["opencode_cmd"])
     models = F.available_models(oc or cfg["opencode_cmd"])
     chain = F.build_chain(cfg["model_patterns"], models, cfg["explicit_chain"], cfg["per_pattern"])
-    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain}, indent=2))
+    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors")}, indent=2))
     if not chain: print("WARNING: empty model chain - run `opencode auth login`, then edit model_patterns in agent/config.json")
 
 
@@ -246,14 +247,15 @@ def main():
     gh = GH(cfg["repo"], token)
     p = make_profile(cfg, gh.req("GET", "https://api.github.com/user")["login"])
     roster = Roster(gh, p); roster.beat("idle")
-    log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s")
+    authors = cfg.get("task_authors") or []
+    log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s; accepting tasks from:", ", ".join(authors) or "ANY trusted author")
     last = time.time()
     while True:
         try:
             if time.time() - last > cfg["heartbeat_minutes"] * 60: roster.beat("idle"); last = time.time()
             issues = gh.get("/issues", labels="agent-task", state="open", per_page=50)
-            apply_resets(gh, issues)
-            issue = R.pick(p, issues)
+            apply_resets(gh, issues, authors)
+            issue = R.pick(p, issues, authors)
             if issue and try_claim(gh, p, issue):
                 handle(cfg, gh, token, p, issue, roster); last = time.time()
         except Exception as e:
