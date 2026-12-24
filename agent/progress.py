@@ -3,11 +3,13 @@
 Called from proc_runner while the agent runs. Never raises: a failure here must not affect the task.
 The issue number and worker id come from the work folder name (issue-<n>-<worker>). The token is read from the
 daemon's own environment (the agent process never sees it) and is scrubbed from everything that is posted.
+Every tick it also pulls the latest main into the checkout (see sync.py) and checks for overlapping open PRs.
 """
 import json, os, re, subprocess, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+OVERLAP_EVERY = 300
 _state = {}
 
 
@@ -38,6 +40,32 @@ def tick(cwd, logpath, elapsed):
         print(time.strftime("%H:%M:%S"), "[progress] skipped:", str(e)[:150], flush=True)
 
 
+def _sync_and_overlap(cwd, token, cfg, n, worker):
+    """Returns (sync text, overlap text). Never raises."""
+    try:
+        import sync
+        res = sync.merge_main(cwd, token)
+        ev = ("ev", cwd)
+        if res["status"] not in ("current", "fetch-failed"):
+            if res["status"] != "deferred" or _state.get(("last", cwd)) != sync.describe(res):
+                sync.write_notice(cwd, res)
+            _state[("last", cwd)] = sync.describe(res)
+            _state[ev] = sync.describe(res) + " at " + time.strftime("%H:%M:%S UTC", time.gmtime())
+        text = _state.get(ev, sync.describe(res))
+        if res["status"] == "fetch-failed":
+            text = sync.describe(res)
+        if token and time.time() - _state.get(("ov_t", cwd), 0) > OVERLAP_EVERY:
+            from ghapi import GH
+            _state[("ov", cwd)] = sync.overlaps(GH(cfg["repo"], token), sync.branch_files(cwd),
+                                                f"task/{n}-{worker}", sync.base_branch(cwd))
+            _state[("ov_t", cwd)] = time.time()
+        ov = _state.get(("ov", cwd), {})
+        otext = "; ".join(f"PR #{k}: {', '.join(v[:5])}" for k, v in ov.items())
+        return text, otext
+    except Exception as e:
+        return "sync check skipped: " + str(e)[:100], ""
+
+
 def _tick(cwd, logpath, elapsed):
     m = re.match(r"issue-(\d+)-(.+)$", os.path.basename(os.path.normpath(cwd)))
     if not m:
@@ -45,6 +73,7 @@ def _tick(cwd, logpath, elapsed):
     n, worker = int(m.group(1)), m.group(2)
     cfg = _cfg()
     token = os.environ.get(cfg["token_env"])
+    sync_text, overlap_text = _sync_and_overlap(cwd, token, cfg, n, worker)
     r = subprocess.run(["git", "status", "--porcelain"], cwd=cwd, capture_output=True, text=True,
                        encoding="utf-8", errors="replace", timeout=20)
     files = [l for l in r.stdout.splitlines() if l.strip()]
@@ -52,13 +81,18 @@ def _tick(cwd, logpath, elapsed):
     mins = round(elapsed / 60, 1)
     last = tail.splitlines()[-1][:110] if tail else "(no output yet)"
     print(time.strftime("%H:%M:%S"), f"[progress] issue #{n} {worker}: {mins}/{cfg['max_task_minutes']} min, "
-          f"{len(files)} changed file(s) | {last}", flush=True)
+          f"{len(files)} changed file(s) | main: {sync_text} | {last}", flush=True)
+    if overlap_text:
+        print(time.strftime("%H:%M:%S"), "[progress] WARNING overlaps open PR(s):", overlap_text, flush=True)
     if not token:
         return
     from ghapi import GH
     gh = GH(cfg["repo"], token)
     body = (f"**Live progress** from `{worker}`: {mins} of {cfg['max_task_minutes']} min, "
             f"{len(files)} changed file(s). Updated {time.strftime('%H:%M:%S UTC', time.gmtime())}.\n\n"
+            f"Main: {sync_text}.\n"
+            + (f"Overlap warning, other open PRs touch the same files: {overlap_text}.\n" if overlap_text else "")
+            + "\n"
             + ("Files:\n" + "\n".join(f"- `{l.strip()}`" for l in files[:15]) + "\n\n" if files else "No files changed yet.\n\n")
             + "Last output:\n```\n" + (tail or "(none)") + "\n```")
     key = (n, cwd)
