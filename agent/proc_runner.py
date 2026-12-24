@@ -6,11 +6,19 @@ descendants recorded while the agent runs are killed when it exits or times out,
 
 Orphans: a helper whose parent exits before the next poll is no longer a descendant. Every run therefore gets a
 unique AGENT_RUN_ID environment marker, and after the run any process still carrying it is killed.
+
+Progress: every TICK_SECONDS the optional progress module prints a status line and refreshes one issue comment.
 """
 import os, subprocess, tempfile, time, uuid
 import psutil
 
+try:
+    import progress
+except Exception:
+    progress = None
+
 POLL_SECONDS = 0.5
+TICK_SECONDS = 60
 MAX_OUTPUT_BYTES = 400_000
 
 
@@ -49,7 +57,9 @@ def run_agent(cmd, cwd, env, timeout, popen_kw, kill_tree):
         with os.fdopen(fd, "wb") as f:
             proc = subprocess.Popen(cmd, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=f,
                                     stderr=subprocess.STDOUT, **popen_kw)
-            deadline = time.time() + timeout
+            start = time.time()
+            deadline = start + timeout
+            next_tick = start + TICK_SECONDS
             try:
                 while proc.poll() is None:
                     for c in _descendants(proc.pid):
@@ -58,6 +68,9 @@ def run_agent(cmd, cwd, env, timeout, popen_kw, kill_tree):
                         timed_out = True
                         kill_tree(proc)
                         break
+                    if progress and time.time() >= next_tick:
+                        next_tick = time.time() + TICK_SECONDS
+                        progress.tick(cwd, path, time.time() - start)
                     time.sleep(POLL_SECONDS)
             finally:
                 for c in _descendants(proc.pid):
