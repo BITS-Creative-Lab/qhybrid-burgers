@@ -14,3 +14,4 @@ You are a worker in a multi-agent team. A human owner approves all merges. Follo
 10. Keep every change small and reviewable.
 11. On Windows workers the shell is PowerShell: use `Get-ChildItem`, not `ls -la`, and avoid Unix-only commands.
 12. Never edit anything under `agent/` or `.github/`. The wrapper blocks commits that touch them.
+13. Time budget: the default for every task is 5 hours (300 minutes), which is the wrapper's hard limit. If TASK.md states a different limit, follow TASK.md. Do not cut work short or skip steps because a task looks short; use the time needed to finish all steps and run the tests.
