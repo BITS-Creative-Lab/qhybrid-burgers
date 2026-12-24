@@ -13,6 +13,7 @@ import routing as R
 import safety as S
 import fsutil
 import proc_runner
+import sync
 from ghapi import GH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -140,6 +141,7 @@ def run_task(cfg, gh, token, p, issue):
     git(cfg, token, wd, "checkout", "-b", branch, f"origin/{spec['base']}")
     git(cfg, token, wd, "config", "user.name", f"council-{p['id']}")
     git(cfg, token, wd, "config", "user.email", f"council-{p['id']}@users.noreply.github.com")
+    open(os.path.join(wd, ".git", "council_base"), "w", encoding="utf-8").write(spec["base"])
     open(os.path.join(wd, "TASK.md"), "w", encoding="utf-8").write(f"# Task #{n}: {issue['title']}\n\n{issue['body'] or ''}\n")
     open(os.path.join(wd, ".git", "info", "exclude"), "a").write("\nTASK.md\n")
     prompt = "Read AGENTS.md and TASK.md in this repo and carry out the task exactly. Follow every rule in AGENTS.md."
@@ -169,12 +171,30 @@ def run_task(cfg, gh, token, p, issue):
     problems = S.audit(wd, [x for x in staged.split("\0") if x], [token])
     if problems: raise RuntimeError("commit blocked by safety audit: " + "; ".join(problems))
     if not git(cfg, token, wd, "status", "--porcelain"):
-        return {"pr": None, "mins": mins, "used": res["used"]}
+        return {"pr": None, "mins": mins, "used": res["used"], "sync": "none"}
     git(cfg, token, wd, "commit", "-m", f"Task #{n}: {issue['title']} [{p['id']}, {res['model']}]")
+    sres = sync.merge_main(wd, token)
+    notes = [f"Main at PR time: {sync.describe(sres)}."]
+    if sres["status"] in ("fast-forwarded", "merged"):
+        notes.append("Main was merged into this branch after the agent finished; tests were not re-run after that merge.")
+    if sres["status"] in ("conflict", "deferred"):
+        notes.append("This branch could NOT be merged with main cleanly. Resolve before merging.")
+    try:
+        ovl = sync.overlaps(gh, sync.branch_files(wd), branch, spec["base"])
+    except Exception:
+        ovl = {}
+    if ovl:
+        notes.append("Other open PRs touch the same files: " + "; ".join(f"#{k} ({', '.join(v[:5])})" for k, v in ovl.items()) + ".")
+    if git(cfg, token, wd, "ls-remote", "--heads", "origin", branch):
+        newb = f"{branch}-r{int(time.time())}"
+        git(cfg, token, wd, "branch", "-m", newb)
+        branch = newb
+        notes.append(f"Branch name was already taken on the remote, so this one is `{newb}`.")
     git(cfg, token, wd, "push", "origin", branch)
-    pr = gh.post("/pulls", {"title": f"Task #{n}: {issue['title']}", "head": branch, "base": spec["base"],
-                            "body": f"Refs #{n}. Worker `{p['id']}`, models: {', '.join(res['used'])}, {mins} min.\nJournal: `{jp}`. Not merged; needs review."})
-    return {"pr": pr["html_url"], "mins": mins, "used": res["used"]}
+    flag = "[CONFLICT WITH MAIN] " if sres["status"] in ("conflict", "deferred") else ""
+    pr = gh.post("/pulls", {"title": f"{flag}Task #{n}: {issue['title']}", "head": branch, "base": spec["base"],
+                            "body": f"Refs #{n}. Worker `{p['id']}`, models: {', '.join(res['used'])}, {mins} min.\nJournal: `{jp}`. Not merged; needs review.\n\n" + "\n".join(notes)})
+    return {"pr": pr["html_url"], "mins": mins, "used": res["used"], "sync": sres["status"]}
 
 
 def handle(cfg, gh, token, p, issue, roster):
@@ -183,7 +203,8 @@ def handle(cfg, gh, token, p, issue, roster):
     try:
         r = run_task(cfg, gh, token, p, issue)
         set_state(gh, n, "state:done")
-        gh.post(f"/issues/{n}/comments", {"body": f"Done by `{p['id']}` in {r['mins']} min. PR: {r['pr'] or 'no changes'}. Models: {', '.join(r['used'])}"})
+        warn = " WARNING: conflicts with main, see PR." if r.get("sync") in ("conflict", "deferred") else ""
+        gh.post(f"/issues/{n}/comments", {"body": f"Done by `{p['id']}` in {r['mins']} min. PR: {r['pr'] or 'no changes'}. Models: {', '.join(r['used'])}{warn}"})
     except F.Blocked as e:
         set_state(gh, n, "state:blocked"); gh.post(f"/issues/{n}/comments", {"body": f"Blocked on `{p['id']}`: {S.clean(str(e), [token])}. Post `RESET` to retry."})
     except Exception as e:
