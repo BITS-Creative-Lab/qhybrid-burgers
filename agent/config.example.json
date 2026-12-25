@@ -12,5 +12,8 @@
   "per_pattern": 3,
   "cooldown_minutes": 15,
   "max_wait_minutes": 30,
-  "task_authors": ["prady4the4bady"]
+  "task_authors": ["prady4the4bady"],
+  "review_prs": true,
+  "review_timeout_minutes": 30,
+  "review_max_age_days": 7
 }
