@@ -8,11 +8,13 @@ Idle cost: one HTTP request per poll and ZERO LLM tokens.
 """
 import argparse, base64, datetime as dt, json, os, platform, re, shutil, signal, subprocess, sys, time, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import earlypr as EP
 import failover as F
 import routing as R
 import safety as S
 import fsutil
 import proc_runner
+import progress
 import reviewer as V
 import sync
 from ghapi import GH
@@ -137,6 +139,7 @@ def agent_env(cfg):
 def run_task(cfg, gh, token, p, issue):
     n, spec = issue["number"], R.parse_labels(R.label_names(issue))
     wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"issue-{n}-{p['id']}")
+    EP.forget(wd)
     fsutil.rmtree_force(wd)
     os.makedirs(os.path.dirname(wd), exist_ok=True)
     git(cfg, token, ".", "clone", f"https://github.com/{cfg['repo']}.git", wd)
@@ -173,9 +176,12 @@ def run_task(cfg, gh, token, p, issue):
     staged = git(cfg, token, wd, "-c", "core.quotepath=off", "diff", "--cached", "--name-only", "-z")
     problems = S.audit(wd, [x for x in staged.split("\0") if x], [token])
     if problems: raise RuntimeError("commit blocked by safety audit: " + "; ".join(problems))
-    if not git(cfg, token, wd, "status", "--porcelain"):
+    early = EP.state(wd)
+    dirty = bool(git(cfg, token, wd, "status", "--porcelain"))
+    if not dirty and not early.get("pr"):
         return {"pr": None, "mins": mins, "used": res["used"], "sync": "none"}
-    git(cfg, token, wd, "commit", "-m", f"Task #{n}: {issue['title']} [{p['id']}, {res['model']}]")
+    if dirty:
+        git(cfg, token, wd, "commit", "-m", f"Task #{n}: {issue['title']} [{p['id']}, {res['model']}]")
     sres = sync.merge_main(wd, token)
     notes = [f"Main at PR time: {sync.describe(sres)}."]
     if sres["status"] in ("fast-forwarded", "merged"):
@@ -188,14 +194,24 @@ def run_task(cfg, gh, token, p, issue):
         ovl = {}
     if ovl:
         notes.append("Other open PRs touch the same files: " + "; ".join(f"#{k} ({', '.join(v[:5])})" for k, v in ovl.items()) + ".")
+    flag = "[CONFLICT WITH MAIN] " if sres["status"] in ("conflict", "deferred") else ""
+    title = f"{flag}Task #{n}: {issue['title']}"
+    if early.get("pr"):
+        git(cfg, token, wd, "push", "origin", branch)
+        body = (f"Refs #{n}. Worker `{p['id']}`, models: {', '.join(res['used'])}, {mins} min.\nJournal: `{jp}`. Not merged; needs review.\n\n"
+                + "\n".join(notes))
+        if not EP.finish(gh, early, title, body):
+            gh.post(f"/issues/{early['pr']}/comments", {"body": "Task finished, but the PR could not be marked ready automatically. Press 'Ready for review'."})
+        url = early["url"]
+        EP.forget(wd)
+        return {"pr": url, "mins": mins, "used": res["used"], "sync": sres["status"]}
     if git(cfg, token, wd, "ls-remote", "--heads", "origin", branch):
         newb = f"{branch}-r{int(time.time())}"
         git(cfg, token, wd, "branch", "-m", newb)
         branch = newb
         notes.append(f"Branch name was already taken on the remote, so this one is `{newb}`.")
     git(cfg, token, wd, "push", "origin", branch)
-    flag = "[CONFLICT WITH MAIN] " if sres["status"] in ("conflict", "deferred") else ""
-    pr = gh.post("/pulls", {"title": f"{flag}Task #{n}: {issue['title']}", "head": branch, "base": spec["base"],
+    pr = gh.post("/pulls", {"title": title, "head": branch, "base": spec["base"],
                             "body": f"Refs #{n}. Worker `{p['id']}`, models: {', '.join(res['used'])}, {mins} min.\nJournal: `{jp}`. Not merged; needs review.\n\n" + "\n".join(notes)})
     return {"pr": pr["html_url"], "mins": mins, "used": res["used"], "sync": sres["status"]}
 
@@ -210,13 +226,16 @@ def handle(cfg, gh, token, p, issue, roster):
         gh.post(f"/issues/{n}/comments", {"body": f"Done by `{p['id']}` in {r['mins']} min. PR: {r['pr'] or 'no changes'}. Models: {', '.join(r['used'])}{warn}"})
     except F.Blocked as e:
         set_state(gh, n, "state:blocked"); gh.post(f"/issues/{n}/comments", {"body": f"Blocked on `{p['id']}`: {S.clean(str(e), [token])}. Post `RESET` to retry."})
+        EP.report(gh, n, p["id"], f"Task blocked on `{p['id']}`; this draft PR will not be completed. Post `RESET` on issue #{n} to retry.")
     except Exception as e:
         set_state(gh, n, "state:failed"); gh.post(f"/issues/{n}/comments", {"body": f"Failed on `{p['id']}`: {S.clean(str(e), [token])[-1500:]}\nPost `RESET` to retry."})
+        EP.report(gh, n, p["id"], f"Task failed on `{p['id']}`; this draft PR will not be completed. Post `RESET` on issue #{n} to retry.")
     roster.beat("idle")
 
 
 def review_one(cfg, gh, token, p, roster):
     """Idle work: run the test suite on one open PR written by another worker and post PASS/FAIL. Uses no LLM tokens.
+    A live comment on the PR is edited every minute (see progress.py) and becomes the PASS/FAIL result.
     Returns True if a review was posted."""
     for pr in gh.get("/pulls", state="open", sort="created", direction="desc", per_page=10):
         n, sha = pr["number"], pr["head"]["sha"]
@@ -228,21 +247,32 @@ def review_one(cfg, gh, token, p, roster):
         wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"review-{n}-{p['id']}")
         fsutil.rmtree_force(wd)
         os.makedirs(os.path.dirname(wd), exist_ok=True)
-        roster.beat("busy")
+        mins = cfg.get("review_timeout_minutes", 30)
+        log(f"reviewing PR #{n} ({pr['title'][:60]}) at {sha[:7]}: running tests, up to {mins} min")
+        roster.beat(f"reviewing PR #{n}")
+        live = None
+        try:
+            live = gh.post(f"/issues/{n}/comments", {"body": f"**Test run started** by `{p['id']}` at {sha[:7]}. Progress is edited here every minute; this comment becomes the PASS/FAIL result."})["id"]
+            progress._state[("review_cid", wd)] = live
+        except Exception:
+            live = None
+        t0 = time.time()
         try:
             git(cfg, token, ".", "clone", f"https://github.com/{cfg['repo']}.git", wd)
             git(cfg, token, wd, "checkout", "--detach", sha)
             kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
             rc, out = proc_runner.run_agent([sys.executable, "-m", "unittest", "discover", "tests"], wd, agent_env(cfg),
-                                            cfg.get("review_timeout_minutes", 30) * 60, kw, kill_tree)
+                                            mins * 60, kw, kill_tree)
             body = V.verdict_body(p["id"], sha, rc, S.clean(out, [token]))
         except Exception as e:
             body = f"FAIL {p['id']} {sha[:7]} could not run the tests: {S.clean(str(e), [token])[-300:]}"
         finally:
+            progress._state.pop(("review_cid", wd), None)
             fsutil.rmtree_force(wd)
-        gh.post(f"/issues/{n}/comments", {"body": body})
+        if live: gh.patch(f"/issues/comments/{live}", {"body": body})
+        else: gh.post(f"/issues/{n}/comments", {"body": body})
         roster.beat("idle")
-        log("reviewed PR", n, "->", body.splitlines()[0])
+        log(f"reviewed PR #{n} in {round((time.time() - t0) / 60, 1)} min ->", body.splitlines()[0])
         return True
     return False
 
@@ -255,7 +285,7 @@ def check(cfg, token):
     oc = shutil.which(cfg["opencode_cmd"])
     models = F.available_models(oc or cfg["opencode_cmd"])
     chain = F.build_chain(cfg["model_patterns"], models, cfg["explicit_chain"], cfg["per_pattern"])
-    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors"), "review_prs": cfg.get("review_prs", True)}, indent=2))
+    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors"), "review_prs": cfg.get("review_prs", True), "early_pr": cfg.get("early_pr", True)}, indent=2))
     if not chain: print("WARNING: empty model chain - run `opencode auth login`, then edit model_patterns in agent/config.json")
 
 
@@ -283,8 +313,8 @@ def main():
     roster = Roster(gh, p); roster.beat("idle")
     authors = cfg.get("task_authors") or []
     log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s; accepting tasks from:", ", ".join(authors) or "ANY trusted author")
-    log("testing other workers' PRs when idle:", "yes" if cfg.get("review_prs", True) else "no")
-    last = time.time()
+    log("testing other workers' PRs when idle:", "yes" if cfg.get("review_prs", True) else "no", "| early draft PR for tasks:", "yes" if cfg.get("early_pr", True) else "no")
+    last, idle_logged = time.time(), False
     while True:
         try:
             if time.time() - last > cfg["heartbeat_minutes"] * 60: roster.beat("idle"); last = time.time()
@@ -292,9 +322,12 @@ def main():
             apply_resets(gh, issues, authors)
             issue = R.pick(p, issues, authors)
             if issue and try_claim(gh, p, issue):
-                handle(cfg, gh, token, p, issue, roster); last = time.time()
+                handle(cfg, gh, token, p, issue, roster); last = time.time(); idle_logged = False
             elif not issue and cfg.get("review_prs", True):
-                if review_one(cfg, gh, token, p, roster): last = time.time()
+                if review_one(cfg, gh, token, p, roster): last = time.time(); idle_logged = False
+                elif not idle_logged:
+                    log("idle: no task to claim and no PR waiting for a test run; checking every", cfg["poll_seconds"], "s")
+                    idle_logged = True
         except Exception as e:
             log("loop error:", S.clean(str(e), [token])[:200])
         if a.once: return
