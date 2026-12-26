@@ -60,6 +60,12 @@ class Repo(unittest.TestCase):
         self.assertEqual(self.gh.calls, [])
         self.assertEqual(self.remote_branches(), "")
 
+    def test_nothing_yet_does_not_start_the_throttle(self):
+        self.sync(1000)
+        open(os.path.join(self.wd, "b.txt"), "w").write("b")
+        st = self.sync(1060)
+        self.assertEqual(st["pr"], 11)
+
     def test_first_change_pushes_branch_and_opens_draft_pr(self):
         open(os.path.join(self.wd, "b.txt"), "w").write("b")
         st = self.sync(1000)
