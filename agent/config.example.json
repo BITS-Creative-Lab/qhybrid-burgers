@@ -16,5 +16,7 @@
   "review_prs": true,
   "review_timeout_minutes": 30,
   "review_max_age_days": 7,
-  "early_pr": true
+  "early_pr": true,
+  "require_report": true,
+  "report_retries": 1
 }

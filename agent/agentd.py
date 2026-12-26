@@ -17,6 +17,7 @@ import proc_runner
 import progress
 import reviewer as V
 import sync
+import taskcheck as T
 from ghapi import GH
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -150,18 +151,30 @@ def run_task(cfg, gh, token, p, issue):
     open(os.path.join(wd, ".git", "council_base"), "w", encoding="utf-8").write(spec["base"])
     open(os.path.join(wd, "TASK.md"), "w", encoding="utf-8").write(f"# Task #{n}: {issue['title']}\n\n{issue['body'] or ''}\n")
     open(os.path.join(wd, ".git", "info", "exclude"), "a").write("\nTASK.md\n")
-    prompt = "Read AGENTS.md and TASK.md in this repo and carry out the task exactly. Follow every rule in AGENTS.md."
+    prompt = ("Read AGENTS.md and TASK.md in this repo and carry out the task exactly. Follow every rule in AGENTS.md. "
+              "Work only inside the current folder and use relative paths; never type an absolute path.")
     opencode = shutil.which(cfg["opencode_cmd"]) or cfg["opencode_cmd"]
     chain = F.build_chain(cfg["model_patterns"], F.available_models(opencode), cfg["explicit_chain"], cfg["per_pattern"])
     env = agent_env(cfg)
+    nudge = {"on": False}
 
     def run(model, attempt):
-        cmd = [opencode, "run", "--model", model] + (["--continue"] if attempt else []) + [prompt]
+        text = T.NUDGE if nudge["on"] else prompt
+        cmd = [opencode, "run", "--model", model] + (["--continue"] if attempt or nudge["on"] else []) + [text]
         kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
         return proc_runner.run_agent(cmd, wd, env, cfg["max_task_minutes"] * 60, kw, kill_tree)
 
     t0 = time.time()
     res = F.run_with_failover(chain, run, COOLDOWNS, cfg["cooldown_minutes"] * 60, cfg["max_wait_minutes"] * 60)
+    need_report = cfg.get("require_report", True)
+    for _ in range(cfg.get("report_retries", 1) if need_report else 0):
+        if T.has_report(sync.branch_files(wd)): break
+        log(f"issue #{n}: no results/REPORT file yet, asking the agent to continue")
+        nudge["on"] = True
+        more = F.run_with_failover(chain, run, COOLDOWNS, cfg["cooldown_minutes"] * 60, cfg["max_wait_minutes"] * 60)
+        res = {**more, "output": res["output"] + "\n--- continued ---\n" + more["output"], "used": res["used"] + more["used"]}
+    if need_report and not T.has_report(sync.branch_files(wd)):
+        raise RuntimeError(T.failure_message(res["output"]) + "\nLast output:\n" + S.clean(res["output"], [token])[-600:])
     mins = round((time.time() - t0) / 60, 1)
     today = dt.date.today().isoformat()
     jp = f"journal/{today}_{p['id']}_issue{n}.md"
@@ -285,7 +298,7 @@ def check(cfg, token):
     oc = shutil.which(cfg["opencode_cmd"])
     models = F.available_models(oc or cfg["opencode_cmd"])
     chain = F.build_chain(cfg["model_patterns"], models, cfg["explicit_chain"], cfg["per_pattern"])
-    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors"), "review_prs": cfg.get("review_prs", True), "early_pr": cfg.get("early_pr", True)}, indent=2))
+    print(json.dumps({"login": me, "worker": p, "opencode": oc, "models_found": len(models), "chain": chain, "task_authors": cfg.get("task_authors"), "review_prs": cfg.get("review_prs", True), "early_pr": cfg.get("early_pr", True), "require_report": cfg.get("require_report", True)}, indent=2))
     if not chain: print("WARNING: empty model chain - run `opencode auth login`, then edit model_patterns in agent/config.json")
 
 
@@ -313,7 +326,7 @@ def main():
     roster = Roster(gh, p); roster.beat("idle")
     authors = cfg.get("task_authors") or []
     log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s; accepting tasks from:", ", ".join(authors) or "ANY trusted author")
-    log("testing other workers' PRs when idle:", "yes" if cfg.get("review_prs", True) else "no", "| early draft PR for tasks:", "yes" if cfg.get("early_pr", True) else "no")
+    log("testing other workers' PRs when idle:", "yes" if cfg.get("review_prs", True) else "no", "| early draft PR for tasks:", "yes" if cfg.get("early_pr", True) else "no", "| report required:", "yes" if cfg.get("require_report", True) else "no")
     last, idle_logged = time.time(), False
     while True:
         try:
