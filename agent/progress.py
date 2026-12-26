@@ -1,11 +1,13 @@
-"""Live progress for a running task: one console line and one GitHub issue comment, refreshed every tick.
+"""Live progress for a running task: one console line and GitHub comments, refreshed every tick.
 
 Called from proc_runner while the agent runs. Never raises: a failure here must not affect the task.
 The issue number and worker id come from the work folder name (issue-<n>-<worker>). The token is read from the
 daemon's own environment (the agent process never sees it) and is scrubbed from everything that is posted.
 Every tick it also pulls the latest main into the checkout (see sync.py) and checks for overlapping open PRs.
 When that overlap set changes, a note is appended to TASK.md (never committed) so the agent can see it.
-A folder named review-<pr>-<worker> is a test run on another worker's PR: it only prints a console line.
+Once the task has changed files, earlypr.py pushes the branch and opens a draft PR; progress is then posted
+on that PR as well as on the issue.
+A folder named review-<pr>-<worker> is a test run on another worker's PR: its live comment on that PR is edited here.
 """
 import json, os, re, subprocess, time
 
@@ -91,17 +93,42 @@ def _sync_and_overlap(cwd, token, cfg, n, worker):
         return "sync check skipped: " + str(e)[:100], ""
 
 
-def _tick_review(n, worker, logpath, elapsed):
-    tail = _tail(logpath, os.environ.get(_cfg()["token_env"]))
+def _early(cwd, token, cfg, n, worker):
+    """Push the branch and open or refresh the draft PR (throttled inside earlypr). Never raises."""
+    if not token or not cfg.get("early_pr", True):
+        return {}
+    try:
+        import earlypr, safety, sync
+        from ghapi import GH
+        first = open(os.path.join(cwd, "TASK.md"), encoding="utf-8").readline()
+        title = re.sub(r"^#\s*Task\s*#\d+:\s*", "", first).strip() or f"issue {n}"
+        audit = lambda wd, names: safety.audit(wd, names, [token])
+        return dict(earlypr.sync_pr(cwd, token, GH(cfg["repo"], token), n, worker, title, sync.base_branch(cwd), audit))
+    except Exception as e:
+        return {"err": str(e)[:100]}
+
+
+def _tick_review(n, worker, wd, logpath, elapsed):
+    cfg = _cfg()
+    token = os.environ.get(cfg["token_env"])
+    tail = _tail(logpath, token)
+    mins = round(elapsed / 60, 1)
     last = tail.splitlines()[-1][:110] if tail else "(no output yet)"
-    print(time.strftime("%H:%M:%S"), f"[review] PR #{n} {worker}: running tests, {round(elapsed / 60, 1)} min | {last}", flush=True)
+    print(time.strftime("%H:%M:%S"), f"[review] PR #{n} {worker}: running tests, {mins} min | {last}", flush=True)
+    cid = _state.get(("review_cid", wd))
+    if token and cid:
+        from ghapi import GH
+        GH(cfg["repo"], token).patch(f"/issues/comments/{cid}", {"body":
+            f"**Test run in progress** by `{worker}`: {mins} min. Updated {time.strftime('%H:%M:%S UTC', time.gmtime())}.\n\n"
+            "This comment turns into the PASS/FAIL result when the run ends.\n\nLast output:\n"
+            + "`" * 3 + "\n" + (tail or "(none)") + "\n" + "`" * 3})
 
 
 def _tick(cwd, logpath, elapsed):
     base = os.path.basename(os.path.normpath(cwd))
     r = re.match(r"review-(\d+)-(.+)$", base)
     if r:
-        return _tick_review(int(r.group(1)), r.group(2), logpath, elapsed)
+        return _tick_review(int(r.group(1)), r.group(2), cwd, logpath, elapsed)
     m = re.match(r"issue-(\d+)-(.+)$", base)
     if not m:
         return
@@ -109,14 +136,25 @@ def _tick(cwd, logpath, elapsed):
     cfg = _cfg()
     token = os.environ.get(cfg["token_env"])
     sync_text, overlap_text = _sync_and_overlap(cwd, token, cfg, n, worker)
-    r = subprocess.run(["git", "status", "--porcelain"], cwd=cwd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", timeout=20)
-    files = [l for l in r.stdout.splitlines() if l.strip()]
+    ep = _early(cwd, token, cfg, n, worker)
+    try:
+        import sync
+        files = sync.branch_files(cwd)
+    except Exception:
+        files = []
+    if ep.get("pr"):
+        early_text = f"draft PR #{ep['pr']}"
+    elif ep.get("off"):
+        early_text = "no early PR: " + ep["off"]
+    elif ep.get("err"):
+        early_text = "early PR retry pending: " + ep["err"]
+    else:
+        early_text = "no early PR yet (no changes pushed)"
     tail = _tail(logpath, token)
     mins = round(elapsed / 60, 1)
     last = tail.splitlines()[-1][:110] if tail else "(no output yet)"
     print(time.strftime("%H:%M:%S"), f"[progress] issue #{n} {worker}: {mins}/{cfg['max_task_minutes']} min, "
-          f"{len(files)} changed file(s) | main: {sync_text} | {last}", flush=True)
+          f"{len(files)} changed file(s) | main: {sync_text} | {early_text} | {last}", flush=True)
     if overlap_text:
         print(time.strftime("%H:%M:%S"), "[progress] WARNING overlaps open PR(s):", overlap_text, flush=True)
     if not token:
@@ -126,14 +164,15 @@ def _tick(cwd, logpath, elapsed):
     body = (f"**Live progress** from `{worker}`: {mins} of {cfg['max_task_minutes']} min, "
             f"{len(files)} changed file(s). Updated {time.strftime('%H:%M:%S UTC', time.gmtime())}.\n\n"
             f"Main: {sync_text}.\n"
+            + (f"Draft PR: #{ep['pr']}.\n" if ep.get("pr") else f"Early PR: {early_text}.\n")
             + (f"Overlap warning, other open PRs touch the same files: {overlap_text}.\n" if overlap_text else "")
             + "\n"
-            + ("Files:\n" + "\n".join(f"- `{l.strip()}`" for l in files[:15]) + "\n\n" if files else "No files changed yet.\n\n")
+            + ("Files:\n" + "\n".join(f"- `{l}`" for l in files[:15]) + "\n\n" if files else "No files changed yet.\n\n")
             + "Last output:\n" + "`" * 3 + "\n" + (tail or "(none)") + "\n" + "`" * 3)
-    key = (n, cwd)
-    cid, prev = _state.get(key, (None, 0))
-    if cid and elapsed >= prev:
-        gh.patch(f"/issues/comments/{cid}", {"body": body})
-    else:
-        cid = gh.post(f"/issues/{n}/comments", {"body": body})["id"]
-    _state[key] = (cid, elapsed)
+    for key, path in (((n, cwd), f"/issues/{n}/comments"),) + (((("pr", n), cwd), f"/issues/{ep['pr']}/comments"),) if ep.get("pr") else ()):
+        cid, prev = _state.get(key, (None, 0))
+        if cid and elapsed >= prev:
+            gh.patch(f"/issues/comments/{cid}", {"body": body})
+        else:
+            cid = gh.post(path, {"body": body})["id"]
+        _state[key] = (cid, elapsed)
