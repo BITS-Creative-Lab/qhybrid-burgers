@@ -36,6 +36,7 @@ import os
 import statistics
 import subprocess
 import sys
+import time
 from dataclasses import replace
 
 import torch
@@ -325,9 +326,20 @@ def main(argv=None) -> int:
     parser.add_argument("--timed", type=int, default=TIMED_STEPS)
     args = parser.parse_args(argv)
 
+    try:
+        git_sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=os.path.dirname(os.path.dirname(
+                os.path.abspath(__file__))), capture_output=True, text=True,
+        ).stdout.strip()
+    except Exception:
+        git_sha = None
+    t0 = time.perf_counter()
+
     device = torch.cuda.get_device_properties(0) if torch.cuda.is_available() else None
     payload = {
         "worker": "vaibhav-laptop",
+        "git_sha": git_sha,
+        "seed": 0,
         "adapter_order": list(ADAPTER_ORDER),
         "warmup_steps": int(args.warmup),
         "timed_steps": int(args.timed),
@@ -372,6 +384,7 @@ def main(argv=None) -> int:
                 "spread_under_5_percent": None,
             }
     payload["summary"] = summary
+    payload["wall_time_s"] = time.perf_counter() - t0
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as handle:
