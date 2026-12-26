@@ -7,7 +7,8 @@ Every --interval seconds it fetches origin/main. If main is ahead:
   - changes inside agent/: wait until the roster shows this worker idle (checked twice, 10 s apart), stop the daemon,
     fast-forward, start it again. A task or test run in progress is never interrupted.
   - if the update changed supervisor.py, agentd.py or ghapi.py (code the supervisor itself loaded), the supervisor then
-    relaunches itself so it runs the new code. The rollback safeguard below does not cover that one restart.
+    relaunches itself so it runs the new code and waits for the new copy. If the new copy exits with an error within
+    300 s, the old one rolls the checkout back, skips that commit and carries on with the old code.
 If the daemon dies within 90 s of an update, the checkout is rolled back to the previous commit and that commit of main
 is skipped, so a bad merge cannot leave the worker down. A daemon that keeps crashing at start stops the supervisor.
 Needs a clean checkout on branch main; otherwise it logs and does not update.
@@ -20,6 +21,7 @@ IGNORE = {"agent/config.json"}
 # agent files the supervisor process has already imported or runs; a change to any of them means it must relaunch itself
 SELF_FILES = {"agent/supervisor.py", "agent/agentd.py", "agent/ghapi.py"}
 EARLY_DEATH = 90
+SELF_EARLY_DEATH = 300
 
 
 def log(*a): print(time.strftime("%H:%M:%S"), "[supervisor]", *a, flush=True)
@@ -37,6 +39,11 @@ def needs_restart(files):
 def needs_self_restart(files):
     """True if a changed file is code the running supervisor process has already loaded."""
     return any(f.replace("\\", "/") in SELF_FILES for f in files)
+
+
+def rollback_needed(returncode, lived):
+    """True if a relaunched supervisor exited with an error soon after it started (so the update that launched it was bad)."""
+    return returncode != 0 and lived < SELF_EARLY_DEATH
 
 
 def roster_status(comments, worker_id):
@@ -150,7 +157,15 @@ def run(interval):
                 child, started = start_child(), time.time(); continue
             if needs_self_restart(upd["files"]):
                 log(f"supervisor code changed in {upd['remote'][:7]}; relaunching the supervisor")
-                sys.exit(subprocess.call([sys.executable, "-u", os.path.abspath(__file__), "--interval", str(interval)], cwd=ROOT))
+                t0 = time.time()
+                rc = subprocess.call([sys.executable, "-u", os.path.abspath(__file__), "--interval", str(interval)], cwd=ROOT)
+                if not rollback_needed(rc, time.time() - t0): sys.exit(rc)
+                try: git(ROOT, None, "reset", "--hard", upd["head"])
+                except Exception as e: sys.exit(f"relaunched supervisor failed (exit {rc}) and the rollback failed: {str(e)[:200]}")
+                skip.add(upd["remote"])
+                log(f"relaunched supervisor failed (exit {rc}) within {SELF_EARLY_DEATH} s; rolled back to {upd['head'][:7]}, staying on the old code")
+                child, started = start_child(), time.time()
+                continue
             last_update = {"prev": upd["head"], "remote": upd["remote"], "t": time.time()}
             child, started = start_child(), time.time()
     except KeyboardInterrupt:
