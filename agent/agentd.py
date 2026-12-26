@@ -228,13 +228,16 @@ def review_one(cfg, gh, token, p, roster):
         wd = os.path.join(os.path.expanduser(cfg["work_dir"]), f"review-{n}-{p['id']}")
         fsutil.rmtree_force(wd)
         os.makedirs(os.path.dirname(wd), exist_ok=True)
-        roster.beat("busy")
+        mins = cfg.get("review_timeout_minutes", 30)
+        log(f"reviewing PR #{n} ({pr['title'][:60]}) at {sha[:7]}: running tests, up to {mins} min")
+        roster.beat(f"reviewing PR #{n}")
+        t0 = time.time()
         try:
             git(cfg, token, ".", "clone", f"https://github.com/{cfg['repo']}.git", wd)
             git(cfg, token, wd, "checkout", "--detach", sha)
             kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
             rc, out = proc_runner.run_agent([sys.executable, "-m", "unittest", "discover", "tests"], wd, agent_env(cfg),
-                                            cfg.get("review_timeout_minutes", 30) * 60, kw, kill_tree)
+                                            mins * 60, kw, kill_tree)
             body = V.verdict_body(p["id"], sha, rc, S.clean(out, [token]))
         except Exception as e:
             body = f"FAIL {p['id']} {sha[:7]} could not run the tests: {S.clean(str(e), [token])[-300:]}"
@@ -242,7 +245,7 @@ def review_one(cfg, gh, token, p, roster):
             fsutil.rmtree_force(wd)
         gh.post(f"/issues/{n}/comments", {"body": body})
         roster.beat("idle")
-        log("reviewed PR", n, "->", body.splitlines()[0])
+        log(f"reviewed PR #{n} in {round((time.time() - t0) / 60, 1)} min ->", body.splitlines()[0])
         return True
     return False
 
@@ -284,7 +287,7 @@ def main():
     authors = cfg.get("task_authors") or []
     log("worker", p["id"], "online; polling every", cfg["poll_seconds"], "s; accepting tasks from:", ", ".join(authors) or "ANY trusted author")
     log("testing other workers' PRs when idle:", "yes" if cfg.get("review_prs", True) else "no")
-    last = time.time()
+    last, idle_logged = time.time(), False
     while True:
         try:
             if time.time() - last > cfg["heartbeat_minutes"] * 60: roster.beat("idle"); last = time.time()
@@ -292,9 +295,12 @@ def main():
             apply_resets(gh, issues, authors)
             issue = R.pick(p, issues, authors)
             if issue and try_claim(gh, p, issue):
-                handle(cfg, gh, token, p, issue, roster); last = time.time()
+                handle(cfg, gh, token, p, issue, roster); last = time.time(); idle_logged = False
             elif not issue and cfg.get("review_prs", True):
-                if review_one(cfg, gh, token, p, roster): last = time.time()
+                if review_one(cfg, gh, token, p, roster): last = time.time(); idle_logged = False
+                elif not idle_logged:
+                    log("idle: no task to claim and no PR waiting for a test run; checking every", cfg["poll_seconds"], "s")
+                    idle_logged = True
         except Exception as e:
             log("loop error:", S.clean(str(e), [token])[:200])
         if a.once: return
