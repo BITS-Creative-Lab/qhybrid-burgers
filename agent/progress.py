@@ -169,7 +169,10 @@ def _tick(cwd, logpath, elapsed):
             + "\n"
             + ("Files:\n" + "\n".join(f"- `{l}`" for l in files[:15]) + "\n\n" if files else "No files changed yet.\n\n")
             + "Last output:\n" + "`" * 3 + "\n" + (tail or "(none)") + "\n" + "`" * 3)
-    for key, path in (((n, cwd), f"/issues/{n}/comments"),) + (((("pr", n), cwd), f"/issues/{ep['pr']}/comments"),) if ep.get("pr") else ()):
+    targets = [((n, cwd), f"/issues/{n}/comments")]
+    if ep.get("pr"):
+        targets.append((("pr", n, cwd), f"/issues/{ep['pr']}/comments"))
+    for key, path in targets:
         cid, prev = _state.get(key, (None, 0))
         if cid and elapsed >= prev:
             gh.patch(f"/issues/comments/{cid}", {"body": body})
