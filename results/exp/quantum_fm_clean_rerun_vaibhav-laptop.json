@@ -1,0 +1,144 @@
+{
+  "worker": "vaibhav-laptop",
+  "git_sha": "cb361b0c245801adbde6f40956661e6f88d81b9c",
+  "seed": 0,
+  "adapter_order": [
+    "quantum_fm",
+    "quantum_ablated_fm",
+    "quantum_ablated_fm",
+    "quantum_fm",
+    "quantum_fm",
+    "quantum_ablated_fm"
+  ],
+  "warmup_steps": 20,
+  "timed_steps": 200,
+  "memory_refuse_mib": 300.0,
+  "checkpoint": "base_w44_m12_b3_s1200_seed0.pt",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "total_vram_mib": 8150.5625,
+    "driver": "591.91 (nvidia-smi)",
+    "torch_version": "2.14.1+cu130",
+    "cuda_version": "13.0",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "runs": [
+    {
+      "adapter": "quantum_fm",
+      "refused": true,
+      "refuse_reason": "machine not quiet: 19 other GPU process(es) and/or 642 MiB GPU memory used (limit 300 MiB)",
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_ablated_fm",
+      "refused": true,
+      "refuse_reason": "machine not quiet: 19 other GPU process(es) and/or 642 MiB GPU memory used (limit 300 MiB)",
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_ablated_fm",
+      "refused": true,
+      "refuse_reason": "machine not quiet: 19 other GPU process(es) and/or 642 MiB GPU memory used (limit 300 MiB)",
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_fm",
+      "refused": true,
+      "refuse_reason": "machine not quiet: 19 other GPU process(es) and/or 642 MiB GPU memory used (limit 300 MiB)",
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_fm",
+      "refused": true,
+      "refuse_reason": "machine not quiet: 19 other GPU process(es) and/or 642 MiB GPU memory used (limit 300 MiB)",
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_ablated_fm",
+      "refused": true,
+      "refuse_reason": "machine not quiet: 19 other GPU process(es) and/or 642 MiB GPU memory used (limit 300 MiB)",
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    }
+  ],
+  "summary": {
+    "quantum_fm": {
+      "n_repeats": 0,
+      "median_of_medians_ms": null,
+      "spread_percent": null,
+      "spread_under_5_percent": null
+    },
+    "quantum_ablated_fm": {
+      "n_repeats": 0,
+      "median_of_medians_ms": null,
+      "spread_percent": null,
+      "spread_under_5_percent": null
+    }
+  },
+  "wall_time_s": 10.379388100001961
+}
