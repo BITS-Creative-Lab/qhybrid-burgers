@@ -6,6 +6,8 @@ Every --interval seconds it fetches origin/main. If main is ahead:
   - changes outside agent/ (results, docs, AGENTS.md): fast-forward the checkout, no restart. Tasks clone main fresh anyway.
   - changes inside agent/: wait until the roster shows this worker idle (checked twice, 10 s apart), stop the daemon,
     fast-forward, start it again. A task or test run in progress is never interrupted.
+  - if the update changed supervisor.py, agentd.py or ghapi.py (code the supervisor itself loaded), the supervisor then
+    relaunches itself so it runs the new code. The rollback safeguard below does not cover that one restart.
 If the daemon dies within 90 s of an update, the checkout is rolled back to the previous commit and that commit of main
 is skipped, so a bad merge cannot leave the worker down. A daemon that keeps crashing at start stops the supervisor.
 Needs a clean checkout on branch main; otherwise it logs and does not update.
@@ -15,6 +17,7 @@ import argparse, base64, json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 IGNORE = {"agent/config.json"}
+SELF_FILES = {"agent/supervisor.py", "agent/agentd.py", "agent/ghapi.py"}
 EARLY_DEATH = 90
 
 
@@ -28,6 +31,11 @@ def needs_restart(files):
         if f.startswith("agent/") and f not in IGNORE and "__pycache__" not in f and not f.endswith(".pyc"):
             return True
     return False
+
+
+def needs_self_restart(files):
+    """True if a changed file is code the running supervisor process has already loaded."""
+    return any(f.replace("\\", "/") in SELF_FILES for f in files)
 
 
 def roster_status(comments, worker_id):
@@ -139,6 +147,9 @@ def run(interval):
             except Exception as e:
                 log("update failed, restarting the old code:", str(e)[:200]); skip.add(upd["remote"])
                 child, started = start_child(), time.time(); continue
+            if needs_self_restart(upd["files"]):
+                log(f"supervisor code changed in {upd['remote'][:7]}; relaunching the supervisor")
+                sys.exit(subprocess.call([sys.executable, "-u", os.path.abspath(__file__), "--interval", str(interval)], cwd=ROOT))
             last_update = {"prev": upd["head"], "remote": upd["remote"], "t": time.time()}
             child, started = start_child(), time.time()
     except KeyboardInterrupt:
