@@ -167,7 +167,7 @@ def measure(
 
 def _run_one(adapter_name: str, warmup: int, timed: int, config: Config) -> dict:
     """Measure one adapter in a fresh subprocess and return its row."""
-    n_qubits, layers = _quantum_fm_dims(float(config.budget), int(config.width))
+    _, n_qubits, layers = _quantum_fm_dims(float(config.budget), int(config.width))
     env = dict(os.environ)
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     env["PYTHONPATH"] = repo_root + os.pathsep + env.get("PYTHONPATH", "")
