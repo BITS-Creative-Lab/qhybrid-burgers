@@ -32,16 +32,22 @@ def forget(cwd):
 
 
 def sync_pr(cwd, token, gh, n, worker, title, base, audit, now=None):
-    """Commit and push the task's work so far (at most every PUSH_EVERY seconds); open the draft PR the first time."""
+    """Commit and push the task's work so far (at most every PUSH_EVERY seconds); open the draft PR the first time.
+
+    While there is nothing to push yet, the throttle is not started, so the first changes are pushed on the next tick.
+    """
     st = _s.setdefault(cwd, {})
     now = time.time() if now is None else now
     if st.get("off") or now - st.get("t", -1e9) < PUSH_EVERY:
         return st
     st["t"] = now
     try:
-        _sync(cwd, token, gh, n, worker, title, base, audit, st)
+        worked = _sync(cwd, token, gh, n, worker, title, base, audit, st) is not False
     except Exception as e:
         st["err"] = str(e)[:150]
+        worked = True
+    if not worked:
+        st.pop("t", None)
     return st
 
 
@@ -62,7 +68,7 @@ def _sync(cwd, token, gh, n, worker, title, base, audit, st):
                 return
     ahead = int(_run(cwd, None, "rev-list", "--count", f"origin/{base}..HEAD").stdout.strip() or 0)
     if not ahead:
-        return
+        return False
     if not st.get("pr") and _run(cwd, token, "ls-remote", "--heads", "origin", branch).stdout.strip():
         st["off"] = "branch name already exists on the remote"
         return
