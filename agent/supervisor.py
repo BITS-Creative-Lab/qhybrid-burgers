@@ -17,6 +17,7 @@ import argparse, base64, json, os, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 IGNORE = {"agent/config.json"}
+# agent files the supervisor process has already imported or runs; a change to any of them means it must relaunch itself
 SELF_FILES = {"agent/supervisor.py", "agent/agentd.py", "agent/ghapi.py"}
 EARLY_DEATH = 90
 
