@@ -1,0 +1,14 @@
+test_depolarizing_keeps_state_norm_one (test_noise_channels.NoiseChannelTests.test_depolarizing_keeps_state_norm_one) ... ok
+test_depolarizing_p0_leaves_input_unchanged (test_noise_channels.NoiseChannelTests.test_depolarizing_p0_leaves_input_unchanged) ... ok
+test_invalid_strengths_raise_value_error (test_noise_channels.NoiseChannelTests.test_invalid_strengths_raise_value_error) ... ok
+test_readout_p0_leaves_input_unchanged (test_noise_channels.NoiseChannelTests.test_readout_p0_leaves_input_unchanged) ... ok
+test_readout_p1_negates_expectations (test_noise_channels.NoiseChannelTests.test_readout_p1_negates_expectations) ... ok
+test_readout_p_half_zeroes_expectations (test_noise_channels.NoiseChannelTests.test_readout_p_half_zeroes_expectations) ... ok
+test_same_seed_gives_same_result (test_noise_channels.NoiseChannelTests.test_same_seed_gives_same_result) ... ok
+test_shots_large_approaches_exact_within_stated_bound (test_noise_channels.NoiseChannelTests.test_shots_large_approaches_exact_within_stated_bound) ... ok
+test_shots_one_is_plus_minus_one (test_noise_channels.NoiseChannelTests.test_shots_one_is_plus_minus_one) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.022s
+
+OK
