@@ -295,6 +295,12 @@ def run_adapter(adapter_name, seed, config, base, device, data) -> dict:
     metrics = best_run["metrics"]
     val_metrics = best_run["val_metrics"]
     param_count = best_run["params_trainable"]
+    # Retrain at the chosen LR so the trained adapter object is available to checkpoint.
+    # Same seed/config/LR as the sweep's best run, so the weights match best_run exactly.
+    adapter = _train_adapter_at_lr(adapter_name, seed, config, base, device, data, chosen_lr)
+    _pending_checkpoint["adapter"] = adapter
+    _pending_checkpoint["adapter_name"] = adapter_name
+    _pending_checkpoint["seed"] = seed
     return _adapter_record(
         adapter_name,
         seed,
@@ -407,6 +413,7 @@ def main(argv=None) -> int:
     }
 
     started_all = time.perf_counter()
+    _manifest_entries.clear()
     for seed in args.seeds:
         # no_adapter reference (recorded for every seed).
         if os.path.exists(_record_path(args.out_dir, NO_ADAPTER, seed)):
@@ -427,6 +434,16 @@ def main(argv=None) -> int:
             record["seed"] = int(seed)
             record.update(run_adapter(adapter_name, seed, config, base, device, data))
             _write_record(args.out_dir, adapter_name, seed, record)
+            # Persist the trained adapter weights for the noise tests.
+            if _pending_checkpoint["adapter"] is not None:
+                _save_checkpoint(
+                    _pending_checkpoint["adapter"],
+                    _pending_checkpoint["adapter_name"],
+                    _pending_checkpoint["seed"],
+                )
+                _pending_checkpoint["adapter"] = None
+                _pending_checkpoint["adapter_name"] = None
+                _pending_checkpoint["seed"] = None
 
     # Verify the frozen base is still intact after all runs.
     base_checksum_after = _sha256_module(base)
@@ -435,6 +452,12 @@ def main(argv=None) -> int:
             f"base checkpoint changed during the run: {base_checksum} -> "
             f"{base_checksum_after}"
         )
+    # Write the manifest of oversized checkpoints (never overwrites an existing one).
+    if _manifest_entries and not os.path.exists(MANIFEST_PATH):
+        os.makedirs(os.path.dirname(MANIFEST_PATH), exist_ok=True)
+        with open(MANIFEST_PATH, "w", encoding="utf-8") as handle:
+            json.dump({"worker": WORKER, "checkpoints": _manifest_entries}, handle, indent=2)
+        print(f"[write] {MANIFEST_PATH}")
     print(
         f"real-run driver finished in {time.perf_counter() - started_all:.1f}s; "
         f"base unchanged = {base_checksum == base_checksum_after}"
