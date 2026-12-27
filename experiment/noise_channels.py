@@ -48,13 +48,19 @@ def shot_noise_expectations(
 
     Draws ``shots`` bitstrings per batch element from ``probs`` (categorical
     over the ``2**n`` outcomes, sampled independently per batch element) and
-    returns the mean ``sign`` over the sampled bitstrings, i.e. the empirical
-    Pauli-Z expectation of shape ``[B]``.  As ``shots`` grows this approaches
-    the exact expectation ``probs @ signs``.
+    returns the mean ``sign`` over the sampled bitstrings.  The same sampled
+    bitstrings are reused for every qubit when a sign matrix is given.
+
+    With a 1-D sign vector this is the empirical Pauli-Z expectation of shape
+    ``[B]``, approaching ``probs @ signs`` as ``shots`` grows.  With a
+    ``[n_qubits, 2**n]`` sign matrix (one row per qubit, as produced by
+    ``StatevectorSimulator._signs``) it returns one expectation per
+    (batch, qubit) of shape ``[B, n_qubits]``, approaching ``probs @ signs.t()``.
 
     Args:
         probs: ``[B, 2**n]`` outcome probabilities (rows sum to 1).
-        signs: ``[2**n]`` Pauli-Z sign (+1/-1) of each outcome.
+        signs: ``[2**n]`` Pauli-Z sign (+1/-1) of each outcome, or a
+            ``[n_qubits, 2**n]`` sign matrix with one row per qubit.
         shots: number of shots per batch element; must be >= 1.
         generator: :class:`torch.Generator` used for sampling; fixing its seed
             makes the result reproducible.
@@ -62,8 +68,14 @@ def shot_noise_expectations(
     if shots < 1:
         raise ValueError(f"shots must be >= 1, got {shots}")
     samples = torch.multinomial(probs, shots, replacement=True, generator=generator)  # [B, shots]
-    sampled_signs = signs[samples]  # [B, shots]
-    return sampled_signs.mean(dim=1)
+    if signs.dim() == 1:
+        # 1-D sign vector: one expectation per batch element.
+        sampled_signs = signs[samples]  # [B, shots]
+        return sampled_signs.mean(dim=1)
+    # 2-D sign matrix [n_qubits, 2**n]: reuse the same sampled bitstrings for
+    # every qubit, giving one expectation per (batch, qubit) -> [B, n_qubits].
+    sampled_signs = signs[:, samples]  # [n_qubits, B, shots]
+    return sampled_signs.mean(dim=2).t()  # [B, n_qubits]
 
 
 def readout_bitflip(
@@ -82,6 +94,10 @@ def readout_bitflip(
     where ``d`` is Hamming distance.  Equivalently, each outcome's sign is mixed
     with its negation; this is readout error (a systematic bit-flip bias),
     distinct from shot noise (sampling variance).
+
+    Note: this builds the full ``2**n x 2**n`` bit-flip weight matrix, which is
+    about 1 GB or more at 14 qubits (float32; more for wider dtypes) and grows
+    as 4**n, so it is only practical for small ``n_qubits``.
 
     Args:
         probs: ``[B, 2**n]`` outcome probabilities.
