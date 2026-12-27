@@ -1,0 +1,1595 @@
+{
+  "worker": "vaibhav-laptop",
+  "git_sha": "17ae503a96ee054088dfb284e1e2ca22083d5d33",
+  "seed": 0,
+  "adapter_order": [
+    "quantum_fm",
+    "quantum_ablated_fm",
+    "quantum_ablated_fm",
+    "quantum_fm",
+    "quantum_fm",
+    "quantum_ablated_fm"
+  ],
+  "warmup_steps": 20,
+  "timed_steps": 200,
+  "memory_refuse_mib": 1024.0,
+  "utilization_refuse_percent": 5.0,
+  "utilization_readings": 5,
+  "checkpoint": "base_w44_m12_b3_s1200_seed0.pt",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+    "total_vram_mib": 8150.5625,
+    "driver": "591.91",
+    "torch_version": "2.14.1+cu130",
+    "cuda_version": "13.0",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "runs": [
+    {
+      "adapter": "quantum_fm",
+      "refused": true,
+      "refuse_reason": "gpu utilization 6% above limit 5%; 18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]",
+      "guard": {
+        "guard_thresholds": {
+          "utilization_refuse_percent": 5.0,
+          "utilization_readings": 5,
+          "utilization_reading_gap_s": 1,
+          "memory_refuse_mib": 1024.0
+        },
+        "utilization_readings_percent": [
+          0.0,
+          0.0,
+          6.0,
+          0.0,
+          0.0
+        ],
+        "utilization_max_percent": 6.0,
+        "memory_used_mib": 872.0,
+        "my_pid": 16424,
+        "gpu_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "allowed_processes": [],
+        "refused_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "own_process": [],
+        "clock_temp_util": {
+          "clock_sm_mhz": 202.0,
+          "clock_graphics_mhz": 202.0,
+          "temperature_c": 40.0,
+          "utilization_percent": 0.0
+        },
+        "refuse_reasons": [
+          "gpu utilization 6% above limit 5%",
+          "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]"
+        ]
+      },
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 180.0,
+        "clock_graphics_mhz": 180.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 202.0,
+        "clock_graphics_mhz": 202.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_ablated_fm",
+      "refused": true,
+      "refuse_reason": "gpu utilization 6% above limit 5%; 18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]",
+      "guard": {
+        "guard_thresholds": {
+          "utilization_refuse_percent": 5.0,
+          "utilization_readings": 5,
+          "utilization_reading_gap_s": 1,
+          "memory_refuse_mib": 1024.0
+        },
+        "utilization_readings_percent": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          6.0
+        ],
+        "utilization_max_percent": 6.0,
+        "memory_used_mib": 872.0,
+        "my_pid": 16088,
+        "gpu_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "allowed_processes": [],
+        "refused_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "own_process": [],
+        "clock_temp_util": {
+          "clock_sm_mhz": 225.0,
+          "clock_graphics_mhz": 225.0,
+          "temperature_c": 40.0,
+          "utilization_percent": 0.0
+        },
+        "refuse_reasons": [
+          "gpu utilization 6% above limit 5%",
+          "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]"
+        ]
+      },
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 180.0,
+        "clock_graphics_mhz": 180.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 225.0,
+        "clock_graphics_mhz": 225.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_ablated_fm",
+      "refused": true,
+      "refuse_reason": "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]",
+      "guard": {
+        "guard_thresholds": {
+          "utilization_refuse_percent": 5.0,
+          "utilization_readings": 5,
+          "utilization_reading_gap_s": 1,
+          "memory_refuse_mib": 1024.0
+        },
+        "utilization_readings_percent": [
+          2.0,
+          2.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "utilization_max_percent": 2.0,
+        "memory_used_mib": 877.0,
+        "my_pid": 26692,
+        "gpu_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "allowed_processes": [],
+        "refused_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "own_process": [],
+        "clock_temp_util": {
+          "clock_sm_mhz": 210.0,
+          "clock_graphics_mhz": 210.0,
+          "temperature_c": 40.0,
+          "utilization_percent": 0.0
+        },
+        "refuse_reasons": [
+          "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]"
+        ]
+      },
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 180.0,
+        "clock_graphics_mhz": 180.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 2.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 210.0,
+        "clock_graphics_mhz": 210.0,
+        "temperature_c": 40.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_fm",
+      "refused": true,
+      "refuse_reason": "gpu utilization 6% above limit 5%; 18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]",
+      "guard": {
+        "guard_thresholds": {
+          "utilization_refuse_percent": 5.0,
+          "utilization_readings": 5,
+          "utilization_reading_gap_s": 1,
+          "memory_refuse_mib": 1024.0
+        },
+        "utilization_readings_percent": [
+          0.0,
+          0.0,
+          0.0,
+          6.0,
+          0.0
+        ],
+        "utilization_max_percent": 6.0,
+        "memory_used_mib": 833.0,
+        "my_pid": 16112,
+        "gpu_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "allowed_processes": [],
+        "refused_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "own_process": [],
+        "clock_temp_util": {
+          "clock_sm_mhz": 247.0,
+          "clock_graphics_mhz": 247.0,
+          "temperature_c": 41.0,
+          "utilization_percent": 0.0
+        },
+        "refuse_reasons": [
+          "gpu utilization 6% above limit 5%",
+          "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]"
+        ]
+      },
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 180.0,
+        "clock_graphics_mhz": 180.0,
+        "temperature_c": 41.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 247.0,
+        "clock_graphics_mhz": 247.0,
+        "temperature_c": 41.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_fm",
+      "refused": true,
+      "refuse_reason": "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]",
+      "guard": {
+        "guard_thresholds": {
+          "utilization_refuse_percent": 5.0,
+          "utilization_readings": 5,
+          "utilization_reading_gap_s": 1,
+          "memory_refuse_mib": 1024.0
+        },
+        "utilization_readings_percent": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "utilization_max_percent": 1.0,
+        "memory_used_mib": 874.0,
+        "my_pid": 24260,
+        "gpu_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "allowed_processes": [],
+        "refused_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 4260,
+            "name": "...cw5n1h2txyewy\\WidgetBoard.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 12940,
+            "name": "...pp-4.0.896\\RazerAppEngine.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 15744,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 29972,
+            "name": "...1g1gvanyjgm\\WhatsApp.Root.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "own_process": [],
+        "clock_temp_util": {
+          "clock_sm_mhz": 502.0,
+          "clock_graphics_mhz": 502.0,
+          "temperature_c": 42.0,
+          "utilization_percent": 0.0
+        },
+        "refuse_reasons": [
+          "18 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 4260, 'name': '...cw5n1h2txyewy\\\\WidgetBoard.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 12940, 'name': '...pp-4.0.896\\\\RazerAppEngine.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 15744, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 29972, 'name': '...1g1gvanyjgm\\\\WhatsApp.Root.exe', 'type': 'C+G', 'memory': 'N/A'}]"
+        ]
+      },
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 1830.0,
+        "clock_graphics_mhz": 1830.0,
+        "temperature_c": 41.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 240.0,
+        "clock_graphics_mhz": 240.0,
+        "temperature_c": 42.0,
+        "utilization_percent": 0.0
+      }
+    },
+    {
+      "adapter": "quantum_ablated_fm",
+      "refused": true,
+      "refuse_reason": "14 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}]",
+      "guard": {
+        "guard_thresholds": {
+          "utilization_refuse_percent": 5.0,
+          "utilization_readings": 5,
+          "utilization_reading_gap_s": 1,
+          "memory_refuse_mib": 1024.0
+        },
+        "utilization_readings_percent": [
+          0.0,
+          2.0,
+          0.0,
+          2.0,
+          3.0
+        ],
+        "utilization_max_percent": 3.0,
+        "memory_used_mib": 600.0,
+        "my_pid": 26392,
+        "gpu_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "allowed_processes": [],
+        "refused_processes": [
+          {
+            "pid": 1108,
+            "name": "C:\\Windows\\explorer.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 2300,
+            "name": "...em32\\ApplicationFrameHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3152,
+            "name": "...5n1h2txyewy\\TextInputHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 3916,
+            "name": "...ntrolPanel\\SystemSettings.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 11132,
+            "name": "..._cw5n1h2txyewy\\SearchHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13168,
+            "name": "....0.4402.78\\msedgewebview2.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 13780,
+            "name": "...2txyewy\\CrossDeviceResume.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 18284,
+            "name": "...8bbwe\\PhoneExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19452,
+            "name": "...indows\\System32\\ShellHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 19880,
+            "name": "...xyewy\\ShellExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 20076,
+            "name": "...yb3d8bbwe\\WindowsTerminal.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 21204,
+            "name": "...mba6cd70vzyy\\ArmouryCrate.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 24012,
+            "name": "...y\\StartMenuExperienceHost.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          },
+          {
+            "pid": 27992,
+            "name": "....desktop\\opencode-desktop.exe",
+            "type": "C+G",
+            "memory": "N/A"
+          }
+        ],
+        "own_process": [],
+        "clock_temp_util": {
+          "clock_sm_mhz": 277.0,
+          "clock_graphics_mhz": 277.0,
+          "temperature_c": 42.0,
+          "utilization_percent": 10.0
+        },
+        "refuse_reasons": [
+          "14 compute process(es) other than this run: [{'pid': 1108, 'name': 'C:\\\\Windows\\\\explorer.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 2300, 'name': '...em32\\\\ApplicationFrameHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3152, 'name': '...5n1h2txyewy\\\\TextInputHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 3916, 'name': '...ntrolPanel\\\\SystemSettings.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 11132, 'name': '..._cw5n1h2txyewy\\\\SearchHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13168, 'name': '....0.4402.78\\\\msedgewebview2.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 13780, 'name': '...2txyewy\\\\CrossDeviceResume.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 18284, 'name': '...8bbwe\\\\PhoneExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19452, 'name': '...indows\\\\System32\\\\ShellHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 19880, 'name': '...xyewy\\\\ShellExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 20076, 'name': '...yb3d8bbwe\\\\WindowsTerminal.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 21204, 'name': '...mba6cd70vzyy\\\\ArmouryCrate.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 24012, 'name': '...y\\\\StartMenuExperienceHost.exe', 'type': 'C+G', 'memory': 'N/A'}, {'pid': 27992, 'name': '....desktop\\\\opencode-desktop.exe', 'type': 'C+G', 'memory': 'N/A'}]"
+        ]
+      },
+      "nvidia_smi_before": {
+        "clock_sm_mhz": 232.0,
+        "clock_graphics_mhz": 232.0,
+        "temperature_c": 42.0,
+        "utilization_percent": 0.0
+      },
+      "nvidia_smi_after": {
+        "clock_sm_mhz": 277.0,
+        "clock_graphics_mhz": 277.0,
+        "temperature_c": 42.0,
+        "utilization_percent": 10.0
+      }
+    }
+  ],
+  "summary": {
+    "quantum_fm": {
+      "n_repeats": 0,
+      "median_of_medians_ms": null,
+      "spread_percent": null,
+      "spread_under_5_percent": null
+    },
+    "quantum_ablated_fm": {
+      "n_repeats": 0,
+      "median_of_medians_ms": null,
+      "spread_percent": null,
+      "spread_under_5_percent": null
+    }
+  },
+  "wall_time_s": 57.228350699995644
+}

@@ -100,10 +100,7 @@ def gpu_processes_with_type() -> list:
             continue
         if not in_section:
             continue
-        cells = [c.strip() for c in stripped.strip("|").split("|")]
-        if len(cells) < 2:
-            continue
-        tokens = cells[1].split()
+        tokens = stripped.strip("|").split()
         try:
             pid = int(tokens[3])
         except (IndexError, ValueError):
