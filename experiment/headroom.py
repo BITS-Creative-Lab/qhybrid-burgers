@@ -406,9 +406,11 @@ def run_instrumented(
             directory,
             f"{adapter_name}_seed{seed}_steps{config.steps}_lr{config.lr}.json",
         )
+        record_to_save = {k: v for k, v in record.items() if k != "_adapter"}
         with open(path, "w", encoding="utf-8") as handle:
-            json.dump(record, handle, indent=2)
+            json.dump(record_to_save, handle, indent=2)
         record["path"] = path
+    record["_adapter"] = adapter
     return record
 
 
