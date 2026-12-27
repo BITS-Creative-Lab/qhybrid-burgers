@@ -1,0 +1,28 @@
+{
+  "task": "issue-94 smoke test: environment report",
+  "worker": "prady-laptop",
+  "git_sha": "1e025d409a5e62413f53b396b167981fede4cbcb",
+  "branch": "task/94-prady-laptop",
+  "config": {
+    "command": "python -m unittest discover tests",
+    "nvidia_smi_query": "name,memory.total,memory.used --format=csv"
+  },
+  "seeds": null,
+  "python_version": "3.12.12",
+  "torch_version": "2.6.0+cu124",
+  "cuda_available": true,
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "memory_total_mib": 8188,
+    "memory_used_mib": 500
+  },
+  "results": {
+    "tests_ran": 186,
+    "tests_failed": 0,
+    "tests_skipped": 2,
+    "tests_errors": 0,
+    "unittest_wall_time_s": 70.928
+  },
+  "wall_time_utc": "2026-12-27T17:57:00Z",
+  "notes": "Smoke test only; no training or GPU compute. Claims: none."
+}
