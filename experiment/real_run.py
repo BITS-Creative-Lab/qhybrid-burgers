@@ -32,6 +32,7 @@ import time
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 from experiment import REPO_ROOT, RESULTS_DIR
 from experiment.data import DEFAULT_SPLIT_SIZES, load_all
@@ -59,6 +60,15 @@ BASE_CHECKPOINT_SHA256 = (
 )
 NO_ADAPTER = "no_adapter"
 DEFAULT_OUT_DIR = os.path.join(RESULTS_DIR, "real")
+
+# Checkpoint persistence for trained adapter weights (see docs/NOISE_TEST_PLAN.md §2).
+# Checkpoint files live under results/exp/real/checkpoints/ and are git-ignored (*.pt).
+WORKER = "prady-laptop"
+MAX_CHECKPOINT_BYTES = 5 * 1024 * 1024
+CHECKPOINT_DIR = os.path.join(RESULTS_DIR, "real", "checkpoints")
+MANIFEST_PATH = os.path.join(RESULTS_DIR, "real", f"checkpoints_manifest_{WORKER}.json")
+_manifest_entries: list = []
+_pending_checkpoint = {"adapter": None, "adapter_name": None, "seed": None}
 
 
 # ---------------------------------------------------------------------------
@@ -173,6 +183,77 @@ def _write_record(out_dir: str, adapter_name: str, seed: int, record: dict) -> s
         json.dump(record, handle, indent=2)
     os.replace(tmp, path)
     print(f"[write] {path}")
+    return path
+
+
+def _sample_order(n: int, batch_size: int, steps: int, seed: int) -> torch.Tensor:
+    generator = torch.Generator().manual_seed(int(seed))
+    return torch.randint(0, int(n), (int(steps), int(batch_size)), generator=generator)
+
+
+def _sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _train_adapter_at_lr(adapter_name: str, seed: int, config: TrainConfig, base: BaseOperator,
+                         device: torch.device, data: dict, lr: float):
+    """Train one adapter at ``lr`` and return the trained adapter.
+
+    Mirrors ``experiment.headroom.run_instrumented`` exactly (same seed, data order,
+    optimizer and loop) so the weights match the sweep's best-LR run.  This is how we
+    obtain the trained adapter object to checkpoint, since ``sweep_lr_instrumented``
+    returns records only.
+    """
+    base.requires_grad_(False)
+    adapter = build_adapter(
+        adapter_name, base,
+        budget=config.budget,
+        n_qubits=config.n_qubits,
+        layers=config.layers,
+        safety_fraction=config.safety_fraction,
+    ).to(device)
+    train_u0, train_uT = _tensors(data["train"], device)
+    params = [p for p in adapter.parameters() if p.requires_grad]
+    order = _sample_order(train_u0.shape[0], config.batch_size, config.steps, seed)
+    optimizer = torch.optim.Adam(params, lr=float(lr), weight_decay=config.weight_decay)
+    adapter.train()
+    for step in range(config.steps):
+        idx = order[step].to(device)
+        pred = forward_with_adapter(base, adapter, train_u0[idx])[:, 0, :]
+        loss = F.mse_loss(pred, train_uT[idx])
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        optimizer.step()
+    adapter.eval()
+    return adapter
+
+
+def _save_checkpoint(adapter, adapter_name: str, seed: int):
+    """Save ``adapter.state_dict()`` to the checkpoints dir, never overwriting.
+
+    Returns the written path, or None if the file already existed.  Checkpoints whose
+    size exceeds ``MAX_CHECKPOINT_BYTES`` are recorded in the worker manifest (they must
+    not be committed; *.pt is already git-ignored).
+    """
+    os.makedirs(CHECKPOINT_DIR, exist_ok=True)
+    path = os.path.join(CHECKPOINT_DIR, f"real_{adapter_name}_seed{seed}.pt")
+    if os.path.exists(path):
+        return None
+    state = {k: v.detach().cpu().contiguous() for k, v in adapter.state_dict().items()}
+    torch.save(state, path)
+    size = os.path.getsize(path)
+    entry = {
+        "file": os.path.basename(path),
+        "size": int(size),
+        "sha256": _sha256_file(path),
+    }
+    if size > MAX_CHECKPOINT_BYTES:
+        _manifest_entries.append(entry)
+    print(f"[write] {path} ({size} bytes)")
     return path
 
 
