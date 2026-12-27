@@ -1,0 +1,79 @@
+{
+  "git_sha": "4ff24ff7a449b86723c114e9f6861f7181a21985",
+  "config": {
+    "n": 128,
+    "t_end": 1.0,
+    "dt": 0.001,
+    "sizes": {
+      "train": 128,
+      "val": 32,
+      "test": 64
+    },
+    "cache_dir": null,
+    "results_dir": null,
+    "subdir": "",
+    "width": 44,
+    "modes": 12,
+    "blocks": 3,
+    "base_steps": 1200,
+    "base_batch": 16,
+    "base_lr": 0.001,
+    "base_seed": 0,
+    "steps": 500,
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "budget": 300.0,
+    "n_qubits": 10,
+    "layers": 2,
+    "safety_fraction": 0.25,
+    "device": "cuda",
+    "eval_batch": 64,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "adapters": [
+      "quantum_fm",
+      "quantum_ablated_fm"
+    ],
+    "out_dir": "results/exp/real/recheck_prady_laptop"
+  },
+  "torch_version": "2.6.0+cu124",
+  "cuda_available": true,
+  "cuda_version": "12.4",
+  "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "device": "cuda",
+  "seed": 2,
+  "adapter": "quantum_fm",
+  "chosen_lr": 0.003,
+  "val_metrics": {
+    "relative_l2": 0.25823376854725055,
+    "shock_relative_l2": 0.47208986644388495,
+    "nonshock_relative_l2": 0.19583568854915226
+  },
+  "test_metrics": {
+    "relative_l2": 0.28325527204148526,
+    "shock_relative_l2": 0.5015151071254583,
+    "nonshock_relative_l2": 0.22346087604210113
+  },
+  "metrics": {
+    "relative_l2": 0.28325527204148526,
+    "shock_relative_l2": 0.5015151071254583,
+    "nonshock_relative_l2": 0.22346087604210113
+  },
+  "wall_time_s": 95.1918227999995,
+  "parameter_count": 300,
+  "base_checksum_before": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_checksum_after": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_unchanged": true
+}
