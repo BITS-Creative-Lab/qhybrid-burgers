@@ -1,0 +1,79 @@
+{
+  "git_sha": "338f4d05784b9c8d77dd04fa2d9e58bafdfdac90",
+  "config": {
+    "n": 128,
+    "t_end": 1.0,
+    "dt": 0.001,
+    "sizes": {
+      "train": 128,
+      "val": 32,
+      "test": 64
+    },
+    "cache_dir": null,
+    "results_dir": null,
+    "subdir": "",
+    "width": 44,
+    "modes": 12,
+    "blocks": 3,
+    "base_steps": 1200,
+    "base_batch": 16,
+    "base_lr": 0.001,
+    "base_seed": 0,
+    "steps": 500,
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "budget": 300.0,
+    "n_qubits": 10,
+    "layers": 2,
+    "safety_fraction": 0.25,
+    "device": "cuda",
+    "eval_batch": 64,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "adapters": [
+      "quantum_fm",
+      "quantum_ablated_fm"
+    ],
+    "out_dir": "results/exp/real_ckpt_arjun-laptop"
+  },
+  "torch_version": "2.11.0+cu128",
+  "cuda_available": true,
+  "cuda_version": "12.8",
+  "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "gpu_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "device": "cuda",
+  "seed": 1,
+  "adapter": "quantum_ablated_fm",
+  "chosen_lr": 0.003,
+  "val_metrics": {
+    "relative_l2": 0.2584589095759972,
+    "shock_relative_l2": 0.47689069322046457,
+    "nonshock_relative_l2": 0.1940684758106838
+  },
+  "test_metrics": {
+    "relative_l2": 0.2811968192008226,
+    "shock_relative_l2": 0.49779788400986946,
+    "nonshock_relative_l2": 0.221865794059304
+  },
+  "metrics": {
+    "relative_l2": 0.2811968192008226,
+    "shock_relative_l2": 0.49779788400986946,
+    "nonshock_relative_l2": 0.221865794059304
+  },
+  "wall_time_s": 97.37753209999983,
+  "parameter_count": 300,
+  "base_checksum_before": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_checksum_after": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_unchanged": true
+}
