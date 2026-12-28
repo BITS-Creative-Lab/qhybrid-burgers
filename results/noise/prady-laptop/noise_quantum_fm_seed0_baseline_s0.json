@@ -1,0 +1,110 @@
+{
+  "git_sha": "047e666ad0c646a4484111830a5f8c296cf718ea",
+  "config": {
+    "n": 128,
+    "t_end": 1.0,
+    "dt": 0.001,
+    "sizes": {
+      "train": 128,
+      "val": 32,
+      "test": 64
+    },
+    "cache_dir": null,
+    "results_dir": null,
+    "subdir": "",
+    "width": 44,
+    "modes": 12,
+    "blocks": 3,
+    "base_steps": 1200,
+    "base_batch": 16,
+    "base_lr": 0.001,
+    "base_seed": 0,
+    "steps": 0,
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "budget": 300.0,
+    "n_qubits": 10,
+    "layers": 2,
+    "safety_fraction": 0.25,
+    "device": "cuda",
+    "eval_batch": 64,
+    "seeds": [
+      0
+    ],
+    "adapters": [
+      "quantum_fm",
+      "quantum_ablated_fm"
+    ],
+    "noise_types": [
+      "shots",
+      "depolarizing",
+      "readout"
+    ],
+    "noise_matrix": {
+      "shots": [
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "depolarizing": [
+        0.0,
+        0.001,
+        0.01,
+        0.05
+      ],
+      "readout": [
+        0.0,
+        0.001,
+        0.01,
+        0.05
+      ]
+    },
+    "include_baseline": true,
+    "out_dir": "results/noise/prady-laptop",
+    "checkpoint_dir": "results/exp/real_ckpt_prady-laptop/checkpoints",
+    "exploratory": true,
+    "outside_decision_rule": true
+  },
+  "torch_version": "2.6.0+cu124",
+  "cuda_available": true,
+  "cuda_version": "12.4",
+  "python_version": "3.12.12 | packaged by conda-forge | (main, Oct 22 2025, 23:13:34) [MSC v.1944 64 bit (AMD64)]",
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "device": "cuda",
+  "hardware": {
+    "platform": "Windows-11-10.0.28000-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count": 24,
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU"
+  },
+  "exploratory": true,
+  "outside_decision_rule": true,
+  "adapter": "quantum_fm",
+  "seed": 0,
+  "seeds": [
+    0
+  ],
+  "noise_type": "baseline",
+  "strength": 0.0,
+  "noise_seed": 1735458536,
+  "test_metrics": {
+    "relative_l2": 0.27949045261131494,
+    "shock_relative_l2": 0.4916521077798113,
+    "nonshock_relative_l2": 0.22175239309683356
+  },
+  "metrics": {
+    "relative_l2": 0.27949045261131494,
+    "shock_relative_l2": 0.4916521077798113,
+    "nonshock_relative_l2": 0.22175239309683356
+  },
+  "wall_time_s": 0.5986467999973684,
+  "parameter_count": 300,
+  "checkpoint": "results/exp/real_ckpt_prady-laptop/checkpoints\\real_quantum_fm_seed0.pt",
+  "base_checksum_before": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_checksum_after": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_unchanged": true
+}
