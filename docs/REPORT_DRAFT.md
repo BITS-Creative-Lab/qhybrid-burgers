@@ -390,11 +390,13 @@ original `quantum`/`quantum_ablated` adapters noise-tested.
    (`results/REPORT_checkpoints_prady-laptop.md`, lines 27-50)
 
 5. **Depolarizing differences across GPUs with the same noise_seed (cause untraced).**
-   Noise summaries from different GPUs (prady-laptop RTX 4060 vs arjun-laptop RTX 5060)
-   differ in the last digits even at strength 0 (e.g. `quantum_fm` baseline mean
-   0.5006546332 vs 0.500654; depolarizing 0.001 mean 0.5128351809 vs 0.513603). The cause
-   of the cross-GPU differences is untraced.
-   (`results/REPORT_noise_run_prady-laptop.md` lines 87-90;
+   Noise summaries from different GPUs compared at the same decimal precision in
+   `docs/NOISE_RESULTS_COMBINED.md` (on main): for `quantum_fm` at strength 0
+   (baseline and depolarizing s0 share the noiseless value), prady-laptop mean
+   0.5006546332, vaibhav-laptop mean 0.5006547031, arjun-laptop mean 0.5006540865;
+   the zero-strength rows differ by about 5e-7 (prady - arjun = +0.0000005467).
+   (`docs/NOISE_RESULTS_COMBINED.md`, combined table baseline/depolarizing-0 rows;
+   `results/REPORT_noise_run_prady-laptop.md` lines 87-90;
    `results/REPORT_noise_run_arjun-laptop.md` lines 107-109;
    cause untraced: UNSOURCED beyond the observation that they differ)
 
