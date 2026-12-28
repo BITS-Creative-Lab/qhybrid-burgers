@@ -4,7 +4,7 @@
 
 ## Source files read
 
-- `docs/proposal.md`, `docs/schedule.md`, `docs/hardware.md`, `docs/NOISE_TEST_PLAN.md`
+- `docs/proposal.md`, `docs/schedule.md`, `docs/hardware.md`, `docs/NOISE_TEST_PLAN.md`, `docs/NOISE_RESULTS_COMBINED.md`
 - `experiment/PREREGISTRATION.md`, `experiment/PREREGISTRATION_ADDENDUM_1.md`
 - `results/exp/real/analysis.json`
 - `results/REPORT_analysis_seeds0-9_prady-laptop.md`
@@ -13,6 +13,9 @@
 - `results/REPORT_quantum_fm_resource_vaibhav-laptop.md`
 - `results/REPORT_noise_plan_prady-laptop.md`
 - `results/REPORT_noise_channels_fix_prady-laptop.md`
+- `results/REPORT_noise_eval_arjun-laptop.md`
+- `results/REPORT_noise_run_prady-laptop.md`, `results/REPORT_noise_run_vaibhav-laptop.md`, `results/REPORT_noise_run_arjun-laptop.md`
+- `results/REPORT_noise_combined_arjun-laptop.md`, `results/REPORT_checkpoints_prady-laptop.md`
 - JSON files under `results/exp/` cited by the above:
   - `results/exp/quantum_resource_sweep_prady-laptop.json`
   - `results/exp/quantum_resource_sweep.json`
@@ -20,6 +23,7 @@
   - `results/exp/quantum_fm_resource_vaibhav-laptop.json`
   - `results/exp/quantum_resource_extra_prady-laptop.json` (`[]`)
   - `results/exp/quantum_resource_extra_vaibhav-laptop.json` (`[]`)
+- noise JSON records under `results/noise/` (781 records: 260 each in `results/noise/prady-laptop/`, `results/noise/vaibhav-laptop/`, `results/noise/arjun-laptop/`, plus 1 smoke record under `results/noise/smoke/record/`)
 
 ## 1. Hardware table: qubit count, layers, batch size, step time, VRAM per GPU
 
@@ -60,9 +64,9 @@ From the `method` field of each sweep JSON (copied exactly):
 
 The addendum's noise-test target config (`quantum_fm`, budget 300, `n_qubits` capped at 6 → measured as 2 qubits, 13 layers) was measured only on the RTX 5050 Laptop GPU (rows 10-11 above); its per-step time/VRAM on the RTX 4060 Laptop GPU is not in either sweep JSON.
 
-## 3. Noise parameters the plan would test, and which are not yet measured
+## 3. Noise parameters and evaluation records (exploratory)
 
-From `docs/NOISE_TEST_PLAN.md` section 3 (test matrix). This is a design note only: no training, no GPU use, no code changes, and any noise result would be exploratory and outside the preregistered decision rule.
+From `docs/NOISE_TEST_PLAN.md` section 3 (test matrix). All noise results are exploratory and outside the preregistered decision rule; they make no claim about the hypothesis.
 
 **Noise types and strengths (proposal):**
 - Finite shots: {64, 256, 1024, 4096} (exact = ∞ shots as baseline).
@@ -71,7 +75,7 @@ From `docs/NOISE_TEST_PLAN.md` section 3 (test matrix). This is a design note on
 
 **Conditions:** adapters `quantum_fm` (primary) and `quantum_ablated_fm` (control); seeds 0..9; metric shock-region relative L2 on TARGET test. 3 noise types × 4 strengths × 10 seeds × 2 adapters = 240 evaluation records, plus a noiseless baseline per (seed, adapter); strength 0 is shared across types. Evaluation is a single forward pass on the 64-sample TARGET test split (`eval_batch=64`, one batch).
 
-**Which are not yet measured:** **None of the noise conditions have been measured.** No noise evaluation exists (`results/noise/` does not exist; no noise JSON records). The noise plan is a design document (`docs/NOISE_TEST_PLAN.md`) and `experiment/noise_channels.py`/`experiment/noise_eval.py` are future work. Also, `experiment/real_run.py` does not persist trained adapter weights (`run_adapter` calls `sweep_lr_instrumented(..., save=False)`; `_write_record` serializes JSON only), so there are no trained weights to load for a noise eval yet — weight persistence must land first. Therefore every (shots, depolarizing p, readout p) combination above is unmeasured.
+**Evaluation records present on `main`:** `results/noise/` exists and is tracked. It contains **781 JSON noise records**: 260 each under `results/noise/prady-laptop/`, `results/noise/vaibhav-laptop/`, and `results/noise/arjun-laptop/` (each = 2 adapters × 10 seeds × 13 conditions = 20 baselines + 240 matrix records, covering all noise types/strengths above), plus 1 CPU smoke record under `results/noise/smoke/record/` (`smoke: true`, `checkpoint_trained: false`, random untrained adapter; harness check only, not a scientific result). Per-worker reports: `results/REPORT_noise_run_prady-laptop.md`, `results/REPORT_noise_run_vaibhav-laptop.md`, `results/REPORT_noise_run_arjun-laptop.md`; the combined cross-GPU table is `docs/NOISE_RESULTS_COMBINED.md`. `experiment/noise_channels.py` (fixed in Task #86, see `results/REPORT_noise_channels_fix_prady-laptop.md`) and `experiment/noise_eval.py` (see `results/REPORT_noise_eval_arjun-laptop.md`) are implemented, not future work. `experiment/real_run.py` now persists trained adapter weights via `_save_checkpoint` (see `results/REPORT_checkpoints_prady-laptop.md`); the `.pt` checkpoint files are gitignored, and the worker noise runs used fresh checkpoints under `results/exp/real_ckpt_<worker>/checkpoints/`.
 
 ## 4. Every number that is missing or unknown
 
@@ -79,10 +83,10 @@ Copied exactly / noted as unknown; nothing computed:
 
 - **16-qubit and 18-qubit step time and VRAM:** not measurable — blocked by `MAX_QUBITS = 14` (`ValueError` before any allocation/timing); `--n-qubits 18` not attempted. Not an OOM outcome.
 - **The 50%-VRAM gate for 18 qubits:** never reachable (no peak-allocated value at 16 qubits, so the gate could not be evaluated).
-- **All noise-condition results** (shots {64, 256, 1024, 4096}; depolarizing p {0, 1e-3, 1e-2, 5e-2}; readout p {0, 1e-3, 1e-2, 5e-2}): unmeasured (exploratory, future work; no trained weights persisted).
+- **Noise-condition results** (shots {64, 256, 1024, 4096}; depolarizing p {0, 1e-3, 1e-2, 5e-2}; readout p {0, 1e-3, 1e-2, 5e-2}): recorded under `results/noise/` for the three workers (260 records each; exploratory, outside the preregistered decision rule). Not summarized in this hardware draft; see `docs/NOISE_RESULTS_COMBINED.md`.
 - **Per-step time and VRAM for the feature-map noise-test config on the RTX 4060 Laptop GPU:** measured only on the RTX 5050 Laptop GPU (`quantum_fm_resource_vaibhav-laptop.json`, rows 10-11); not on the RTX 4060.
-- **Exact per-condition noise-eval runtime:** the plan gives a rough envelope estimate ("seconds in total" for 240 forward passes) but it is not measured.
-- **The addendum's named base checkpoint** `results/exp/checkpoints/base_w44_m12_b3_s1200_seed0.pt` (sha256 `e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4`, 145,465 parameters): the `quantum_fm` resource measurement loaded `base_w44_m12_b3_s400_seed0.pt` instead; the report states base weights do not change forward/backward time or memory (identical architecture), so this does not affect the numbers, but the addendum's named checkpoint was not separately loaded.
+- **Exact per-condition noise-eval runtime:** each noise JSON record carries a `wall_time_s` field; the plan's rough envelope estimate ("seconds in total" for 240 forward passes) is not a measured total and is not repeated here.
+- **The addendum's named base checkpoint** `results/exp/checkpoints/base_w44_m12_b3_s1200_seed0.pt` (sha256 `53eaef74dd9352373514d0386d35acf9cfa3ac6f856b33ca445d40cc8c4ec77b`, 145,465 parameters): the `quantum_fm` resource measurement loaded `base_w44_m12_b3_s400_seed0.pt` instead; the report states base weights do not change forward/backward time or memory (identical architecture), so this does not affect the numbers, but the addendum's named checkpoint was not separately loaded.
 
 ## 5. Open questions (not computed; need arithmetic beyond unit conversion)
 
