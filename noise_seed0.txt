@@ -1,0 +1,27 @@
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.05.json
+noise-eval harness finished in 4.0s; base unchanged = True

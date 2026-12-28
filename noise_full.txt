@@ -1,0 +1,261 @@
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_baseline_s0.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s64.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s256.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s1024.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_shots_s4096.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.001.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.01.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_depolarizing_s0.05.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.001.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.01.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_fm_seed0_readout_s0.05.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_baseline_s0.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s64.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s256.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s1024.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_shots_s4096.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.001.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.01.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_depolarizing_s0.05.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.001.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.01.json already exists; not recomputing
+[skip] results/noise/prady-laptop\noise_quantum_ablated_fm_seed0_readout_s0.05.json already exists; not recomputing
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed1_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed1_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed2_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed2_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed3_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed3_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed4_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed4_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed5_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed5_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed6_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed6_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed7_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed7_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed8_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed8_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_fm_seed9_readout_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_baseline_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_shots_s64.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_shots_s256.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_shots_s1024.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_shots_s4096.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_depolarizing_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_depolarizing_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_depolarizing_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_depolarizing_s0.05.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_readout_s0.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_readout_s0.001.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_readout_s0.01.json
+[write] results/noise/prady-laptop\noise_quantum_ablated_fm_seed9_readout_s0.05.json
+noise-eval harness finished in 22.4s; base unchanged = True

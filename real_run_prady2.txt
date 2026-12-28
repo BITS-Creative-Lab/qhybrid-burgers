@@ -1,0 +1,33 @@
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed0.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed0.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed0.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed1.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed1.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed1.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed2.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed2.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed2.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed3.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed3.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed3.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed4.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed4.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed4.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed5.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed5.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed5.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed6.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed6.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed6.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed7.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed7.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed7.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed8.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed8.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed8.json already exists; not recomputing
+[skip] results/exp/real_ckpt_prady-laptop\real_no_adapter_seed9.json already exists; not recomputing
+[write] results/exp/real_ckpt_prady-laptop\checkpoints\real_quantum_fm_seed9.pt (3404 bytes)
+[write] results/exp/real_ckpt_prady-laptop\real_quantum_fm_seed9.json
+[write] results/exp/real_ckpt_prady-laptop\checkpoints\real_quantum_ablated_fm_seed9.pt (3404 bytes)
+[write] results/exp/real_ckpt_prady-laptop\real_quantum_ablated_fm_seed9.json
+real-run driver finished in 780.9s; base unchanged = True
