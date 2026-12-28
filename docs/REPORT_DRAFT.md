@@ -56,8 +56,13 @@ the full fine-tune reference. (`experiment/PREREGISTRATION.md`, lines 33-35)
 
 Frozen base checkpoint:
 `results/exp/checkpoints/base_w44_m12_b3_s1200_seed0.pt`, sha256
-`e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4`,
-145,465 parameters. (`experiment/PREREGISTRATION_ADDENDUM_1.md`, lines 23-25)
+`e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4`
+(`experiment/PREREGISTRATION_ADDENDUM_1.md`, lines 23-25). Adhyahan's fact-check
+(`results/REPORT_hardware_spec_check_adhyayan-laptop.md` on main) reports sha256
+`53EAEF74DD9352373514D0386D35ACF9CFA3AC6F856B33CA445D40CC8C4EC77B`. `Get-FileHash -Algorithm SHA256`
+on the file in this checkout computes `53EAEF74DD9352373514D0386D35ACF9CFA3AC6F856B33CA445D40CC8C4EC77B`.
+The two cited values disagree; this draft states both and does not choose which is right.
+145,465 parameters.
 
 Adapter parameter budget (original preregistration): 5,000 trainable parameters
 (configurable), every matched adapter within 5% at default configuration:
@@ -268,7 +273,7 @@ Per-seed test shock-region relative L2 and paired differences (exact values from
 | 6 | 0.4926860083273707 | 0.5220783888973175 | 0.5514645572739226 | 0.5518887625969643 | 0.5363084432739744 | 0.5363084432739744 | -0.04362243494660373 | -0.029392380569946808 |
 | 7 | 0.5029113368503392 | 0.5069541742593459 | 0.5474023517944184 | 0.5485770567598128 | 0.540391260066213 | 0.540391260066213 | -0.03747992321587379 | -0.004042837409006683 |
 | 8 | 0.4954863248308862 | 0.5068969215692668 | 0.5508672525758875 | 0.547365032443507 | 0.5339084492392482 | 0.5339084492392482 | -0.03842212440836196 | -0.011410596738380574 |
-| 9 | 0.5211665697052538 | 0.5021599065702982 | 0.5481885706540429 | 0.5476044557531601 | 0.5392408723311904 | 0.5392408723311904 | 0.5392408723311904 | -0.018074302625936678 | 0.01900666313495558 |
+| 9 | 0.5211665697052538 | 0.5021599065702982 | 0.5481885706540429 | 0.5476044557531601 | 0.5392408723311904 | 0.5392408723311904 | -0.018074302625936678 | 0.01900666313495558 |
 
 Summary (from `analysis.json`, not recomputed):
 
@@ -428,9 +433,7 @@ original `quantum`/`quantum_ablated` adapters noise-tested.
 - **Weight persistence scope.** Trained adapter weights persisted for `quantum_fm` and
   `quantum_ablated_fm` only; other adapters lack persisted weights if noise testing is
   extended to them. (UNSOURCED whether extension is desired)
-- **Noise-test execution.** Full 240-condition noise matrix not yet run on prady-laptop
-  (guarded runs refused on busy machines in other tasks); guide may decide whether to run it
-  and on which hardware.
+- **Noise-test execution.** results/noise/ holds 260 records for each of prady-laptop, vaibhav-laptop and arjun-laptop (2 adapters x 10 seeds x 13 conditions), per `results/REPORT_noise_run_prady-laptop.md` (prady-laptop), `results/REPORT_noise_run_vaibhav-laptop.md` (vaibhav-laptop) and `results/REPORT_noise_run_arjun-laptop.md` (arjun-laptop). No further execution decision needed from the guide for this matrix.
 - **Team composition / guides.** Proposed guides Dr. J. Angel Arul Jothi and Dr. Tamizharasan
   Periyasamy; team of five, names pending. (`docs/proposal.md` line 13)
 
