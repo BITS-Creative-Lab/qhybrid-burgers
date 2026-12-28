@@ -2,7 +2,7 @@
 
 Worker: vaibhav-laptop
 Branch: task/116-vaibhav-laptop
-Git SHA: 57b4da4 (HEAD; branch is 9 commits ahead of origin/main, not pushed)
+Git SHA: 57b4da4 (HEAD; branch is 9 commits ahead of origin/main, pushed as PR #118)
 
 ## Goal
 
@@ -16,7 +16,7 @@ made.
 ## Specs / environment
 
 - Python 3.12.10, torch 2.14.1+cu130, CUDA available
-- GPU: NVIDIA GeForce RTX 4060 Laptop GPU (torch reports cuda 13.0)
+- GPU: NVIDIA GeForce RTX 5050 Laptop GPU (torch reports cuda 13.0)
 - Config: budget=300, steps=500, n=128, t_end=1.0, dt=1e-3, eval_batch=64,
   adapters quantum_fm + quantum_ablated_fm, seeds 0..9
 - Noise matrix (experiment/noise_eval.py defaults): shots {64,256,1024,4096},
