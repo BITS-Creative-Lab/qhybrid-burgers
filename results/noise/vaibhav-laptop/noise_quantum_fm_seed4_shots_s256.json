@@ -1,0 +1,119 @@
+{
+  "git_sha": "57c95c9009470b245a4dd81a5be908b0b8e5ba7c",
+  "config": {
+    "n": 128,
+    "t_end": 1.0,
+    "dt": 0.001,
+    "sizes": {
+      "train": 128,
+      "val": 32,
+      "test": 64
+    },
+    "cache_dir": null,
+    "results_dir": null,
+    "subdir": "",
+    "width": 44,
+    "modes": 12,
+    "blocks": 3,
+    "base_steps": 1200,
+    "base_batch": 16,
+    "base_lr": 0.001,
+    "base_seed": 0,
+    "steps": 0,
+    "batch_size": 16,
+    "lr": 0.001,
+    "weight_decay": 0.0,
+    "budget": 300.0,
+    "n_qubits": 10,
+    "layers": 2,
+    "safety_fraction": 0.25,
+    "device": "cuda",
+    "eval_batch": 64,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "adapters": [
+      "quantum_fm",
+      "quantum_ablated_fm"
+    ],
+    "noise_types": [
+      "shots",
+      "depolarizing",
+      "readout"
+    ],
+    "noise_matrix": {
+      "shots": [
+        64,
+        256,
+        1024,
+        4096
+      ],
+      "depolarizing": [
+        0.0,
+        0.001,
+        0.01,
+        0.05
+      ],
+      "readout": [
+        0.0,
+        0.001,
+        0.01,
+        0.05
+      ]
+    },
+    "include_baseline": true,
+    "out_dir": "results/noise/vaibhav-laptop",
+    "checkpoint_dir": "results/exp/real_ckpt_vaibhav-laptop/checkpoints",
+    "exploratory": true,
+    "outside_decision_rule": true
+  },
+  "torch_version": "2.14.1+cu130",
+  "cuda_available": true,
+  "cuda_version": "13.0",
+  "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+  "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU",
+  "device": "cuda",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count": 24,
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5050 Laptop GPU"
+  },
+  "exploratory": true,
+  "outside_decision_rule": true,
+  "adapter": "quantum_fm",
+  "seed": 4,
+  "seeds": [
+    4
+  ],
+  "noise_type": "shots",
+  "strength": 256,
+  "noise_seed": 1137030086,
+  "test_metrics": {
+    "relative_l2": 0.286839538902743,
+    "shock_relative_l2": 0.4984367481102069,
+    "nonshock_relative_l2": 0.22996543946681525
+  },
+  "metrics": {
+    "relative_l2": 0.286839538902743,
+    "shock_relative_l2": 0.4984367481102069,
+    "nonshock_relative_l2": 0.22996543946681525
+  },
+  "wall_time_s": 0.024099500034935772,
+  "parameter_count": 300,
+  "checkpoint": "results/exp/real_ckpt_vaibhav-laptop/checkpoints\\real_quantum_fm_seed4.pt",
+  "base_checksum_before": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_checksum_after": "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4",
+  "base_unchanged": true
+}
