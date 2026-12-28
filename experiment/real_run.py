@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import math
 import os
@@ -59,6 +60,11 @@ BASE_CHECKPOINT_SHA256 = (
 )
 NO_ADAPTER = "no_adapter"
 DEFAULT_OUT_DIR = os.path.join(RESULTS_DIR, "real")
+CHECKPOINT_SUBDIR = "checkpoints"
+CHECKPOINT_IGNORED_SUBDIR = "ignored"
+CHECKPOINT_MAX_BYTES = 5 * 1024 * 1024
+WORKER = "prady-laptop"
+MANIFEST_PATH = os.path.join(DEFAULT_OUT_DIR, f"checkpoints_manifest_{WORKER}.json")
 
 
 # ---------------------------------------------------------------------------
@@ -176,6 +182,86 @@ def _write_record(out_dir: str, adapter_name: str, seed: int, record: dict) -> s
     return path
 
 
+def _checkpoint_path(out_dir: str, adapter_name: str, seed: int) -> str:
+    return os.path.join(
+        out_dir, CHECKPOINT_SUBDIR, f"real_{adapter_name}_seed{seed}.pt"
+    )
+
+
+def _ignored_checkpoint_path(out_dir: str, adapter_name: str, seed: int) -> str:
+    return os.path.join(
+        out_dir, CHECKPOINT_SUBDIR, CHECKPOINT_IGNORED_SUBDIR,
+        f"real_{adapter_name}_seed{seed}.pt",
+    )
+
+
+def _sha256_file(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _load_manifest(path: str) -> dict:
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def _write_manifest(path: str, manifest: dict) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2)
+    os.replace(tmp, path)
+
+
+def _save_checkpoint(adapter, adapter_name: str, seed: int, out_dir: str) -> str | None:
+    """Persist the trained adapter state_dict, never overwriting an existing file.
+
+    Returns the path the weights were written to (or the existing path), or
+    ``None`` when there is nothing to save. Checkpoints larger than
+    ``CHECKPOINT_MAX_BYTES`` are written to the ignored subdirectory and
+    recorded (file name, size, SHA-256) in the checkpoints manifest so they
+    are never committed.
+    """
+    if adapter is None:
+        return None
+    state = adapter.state_dict()
+    buffer = io.BytesIO()
+    torch.save(state, buffer)
+    size = buffer.tell()
+    payload = buffer.getvalue()
+
+    path = _checkpoint_path(out_dir, adapter_name, seed)
+    if os.path.exists(path):
+        print(f"[skip] {path} already exists; not overwriting")
+        return path
+
+    if size > CHECKPOINT_MAX_BYTES:
+        target = _ignored_checkpoint_path(out_dir, adapter_name, seed)
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "wb") as handle:
+            handle.write(payload)
+        manifest = _load_manifest(MANIFEST_PATH)
+        manifest[f"{adapter_name}_seed{seed}"] = {
+            "file": os.path.relpath(target, REPO_ROOT),
+            "size": int(size),
+            "sha256": _sha256_file(target),
+        }
+        _write_manifest(MANIFEST_PATH, manifest)
+        print(f"[write] {target} ({size} bytes > 5 MB; recorded in manifest)")
+        return target
+
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "wb") as handle:
+        handle.write(payload)
+    print(f"[write] {path} ({size} bytes)")
+    return path
+
+
 def run_no_adapter(seed, config, base, device, data) -> dict:
     started = time.perf_counter()
     dx = 2.0 * math.pi / config.n
@@ -198,7 +284,7 @@ def run_no_adapter(seed, config, base, device, data) -> dict:
     return record
 
 
-def run_adapter(adapter_name, seed, config, base, device, data) -> dict:
+def run_adapter(adapter_name, seed, config, base, device, data, out_dir=None) -> dict:
     sw = sweep_lr_instrumented(
         adapter_name, seed, config, lrs=LEARNING_LRS, base=base, save=False, subdir=""
     )
@@ -214,6 +300,14 @@ def run_adapter(adapter_name, seed, config, base, device, data) -> dict:
     metrics = best_run["metrics"]
     val_metrics = best_run["val_metrics"]
     param_count = best_run["params_trainable"]
+
+    # Persist the trained adapter weights for the noise tests, never
+    # overwriting an existing checkpoint.  ``out_dir=None`` (e.g. unit tests
+    # that do not pass an output directory) skips checkpointing.
+    adapter = sw.get("best_adapter")
+    if adapter is not None and out_dir is not None:
+        _save_checkpoint(adapter, adapter_name, seed, out_dir)
+
     return _adapter_record(
         adapter_name,
         seed,
@@ -344,7 +438,11 @@ def main(argv=None) -> int:
                 continue
             record = dict(record_template)
             record["seed"] = int(seed)
-            record.update(run_adapter(adapter_name, seed, config, base, device, data))
+            record.update(
+                run_adapter(
+                    adapter_name, seed, config, base, device, data, out_dir=args.out_dir
+                )
+            )
             _write_record(args.out_dir, adapter_name, seed, record)
 
     # Verify the frozen base is still intact after all runs.
