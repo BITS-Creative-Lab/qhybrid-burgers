@@ -484,7 +484,13 @@ def sweep_lr_instrumented(
         rows.append({"lr": float(lr), "score": score, "run": record})
 
     best = min(rows, key=lambda row: row["score"])
-    return {"best_lr": best["lr"], "best_score": best["score"], "rows": rows}
+    best_adapter = best["run"].pop("_adapter", None)
+    return {
+        "best_lr": best["lr"],
+        "best_score": best["score"],
+        "best_adapter": best_adapter,
+        "rows": rows,
+    }
 
 
 def run_full_finetune_sweep(
