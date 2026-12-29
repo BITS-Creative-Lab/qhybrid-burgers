@@ -57,7 +57,7 @@ the full fine-tune reference. (`experiment/PREREGISTRATION.md`, lines 33-35)
 Frozen base checkpoint:
 `results/exp/checkpoints/base_w44_m12_b3_s1200_seed0.pt`, sha256
 `e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4`
-(`experiment/PREREGISTRATION_ADDENDUM_1.md`, lines 23-25). Adhyahan's fact-check
+(`experiment/PREREGISTRATION_ADDENDUM_1.md`, lines 23-25). Adhyayan's fact-check
 (`results/REPORT_hardware_spec_check_adhyayan-laptop.md` on main) reports sha256
 `53EAEF74DD9352373514D0386D35ACF9CFA3AC6F856B33CA445D40CC8C4EC77B`. `Get-FileHash -Algorithm SHA256`
 on the file in this checkout computes `53EAEF74DD9352373514D0386D35ACF9CFA3AC6F856B33CA445D40CC8C4EC77B`.
@@ -435,7 +435,7 @@ original `quantum`/`quantum_ablated` adapters noise-tested.
 - **Weight persistence scope.** Trained adapter weights persisted for `quantum_fm` and
   `quantum_ablated_fm` only; other adapters lack persisted weights if noise testing is
   extended to them. (UNSOURCED whether extension is desired)
-- **Noise-test execution.** results/noise/ holds 260 records for each of prady-laptop, vaibhav-laptop and arjun-laptop (2 adapters x 10 seeds x 13 conditions), per `results/REPORT_noise_run_prady-laptop.md` (prady-laptop), `results/REPORT_noise_run_vaibhav-laptop.md` (vaibhav-laptop) and `results/REPORT_noise_run_arjun-laptop.md` (arjun-laptop). No further execution decision needed from the guide for this matrix.
+- **Noise-test execution.** results/noise/ holds 260 records for each of prady-laptop, vaibhav-laptop and arjun-laptop (2 adapters x 10 seeds x 13 conditions), per `results/REPORT_noise_run_prady-laptop.md` (prady-laptop), `results/REPORT_noise_run_vaibhav-laptop.md` (vaibhav-laptop) and `results/REPORT_noise_run_arjun-laptop.md` (arjun-laptop).
 - **Team composition / guides.** Proposed guides Dr. J. Angel Arul Jothi and Dr. Tamizharasan
   Periyasamy; team of five, names pending. (`docs/proposal.md` line 13)
 
