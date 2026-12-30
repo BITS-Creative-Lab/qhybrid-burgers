@@ -268,33 +268,36 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
     }
 
     if arm == "A3":
-        # A3 reuses the trained A0 weights for the same seed; train A0
-        # noise-free if its checkpoint is not already present.
-        a0_ckpt = checkpoint_path_for(out_dir, "A0", seed)
-        a0_adapter = None
-        if os.path.exists(a0_ckpt):
-            from experiment.noise_mitigation import load_checkpoint_into_adapter
+        # A3 reuses the trained A0 weights for the same seed; it never trains
+        # and never writes an A0 checkpoint.  Both the A0 record (for best_lr)
+        # and the A0 checkpoint must already exist: A0 must be run first on the
+        # same machine.
+        a0_record_path = record_path(out_dir, "A0", seed)
+        if not os.path.exists(a0_record_path):
+            raise FileNotFoundError(
+                f"A3 needs the A0 record for seed {seed} at {a0_record_path}; "
+                "run A0 first on the same machine."
+            )
+        with open(a0_record_path, "r", encoding="utf-8") as handle:
+            a0_record = json.load(handle)
+        a0_best_lr = a0_record.get("best_lr")
+        if a0_best_lr is None:
+            raise ValueError(
+                f"A0 record {a0_record_path} is missing best_lr; "
+                "re-run A0 on the same machine."
+            )
 
-            a0_adapter = load_checkpoint_into_adapter(
-                a0_ckpt, "quantum_fm", base, device, float(config["budget"])
+        a0_ckpt = checkpoint_path_for(out_dir, "A0", seed)
+        if not os.path.exists(a0_ckpt):
+            raise FileNotFoundError(
+                f"A3 needs the A0 checkpoint for seed {seed} at {a0_ckpt}; "
+                "run A0 first on the same machine."
             )
-        if a0_adapter is None:
-            torch.manual_seed(int(seed))
-            a0_adapter = build_arm_adapter("A0", base, budget=float(config["budget"]))
-            a0_adapter.to(device)
-            train_u0, train_uT = _tensors(data["train"], device)
-            order = _sample_order(
-                train_u0.shape[0],
-                int(config["batch_size"]),
-                int(config["steps"]),
-                int(seed),
-            )
-            _train_one_lr(
-                a0_adapter, base, train_u0, train_uT, order, device,
-                float(LEARNING_LRS[1]), int(config["steps"]),
-                int(config["batch_size"]), 0.0, int(seed),
-            )
-            save_checkpoint(a0_adapter, out_dir, "A0", seed)
+        from experiment.noise_mitigation import load_checkpoint_into_adapter
+
+        a0_adapter = load_checkpoint_into_adapter(
+            a0_ckpt, "quantum_fm", base, device, float(config["budget"])
+        )
 
         factors = a3_rescaling_factors(
             base, a0_adapter, data["val"], device, int(config["eval_batch"]), dx,
@@ -323,6 +326,8 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
         record.update(
             {
                 "p_train": 0.0,
+                "a0_seed": int(seed),
+                "a0_best_lr": float(a0_best_lr),
                 "params_trainable": int(params),
                 "actual_n_qubits": int(a0_adapter.n_qubits),
                 "actual_layers": int(a0_adapter.layers),

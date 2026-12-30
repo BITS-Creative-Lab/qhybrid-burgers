@@ -33,11 +33,13 @@ try:
     )
     from experiment.noise_mitigation import (
         ARMS,
+        BASE_CHECKPOINT_SHA256,
         P_EVAL,
         R_DRAWS,
         StochasticPauliSimulator,
         a2_config,
         a3_rescaling_factors,
+        checkpoint_path,
         evaluate_mean_r,
         evaluate_shock_l2,
         least_squares_rescaling,
@@ -105,6 +107,36 @@ class NoiseMitigationTests(unittest.TestCase):
         wrapped = StochasticPauliSimulator(self.adapter.sim, 0.0, gen)
         z_noisy = wrapped.z_expectations(wrapped.run(angles, self.adapter.rotations))
         self.assertTrue(torch.equal(z_clean, z_noisy))
+
+    def test_tiny_p_matches_statevector_run(self):
+        """StochasticPauliSimulator at a tiny p must reproduce
+        StatevectorSimulator.run output within float tolerance.
+
+        With p = 1e-12 no Pauli error is ever drawn (in float32 the strength
+        rounds to identity), so the noisy run must match the noiseless run of
+        the wrapped simulator.  Because the wrapper copies the layer loop of
+        StatevectorSimulator.run, any drift of that copy from
+        experiment/models.py shows up as a mismatch even at p = 1e-12.
+        """
+        u0_t = torch.from_numpy(self.split["u0"]).float().unsqueeze(1)
+        with torch.no_grad():
+            h = self.base.features(u0_t)
+        x, b, n, w = _reshape_feature_map(h)
+        angles = self.adapter.encode(x)
+        state_clean = self.adapter.sim.run(angles, self.adapter.rotations)
+        gen = torch.Generator().manual_seed(20261230)
+        wrapped = StochasticPauliSimulator(self.adapter.sim, 1e-12, gen)
+        state_noisy = wrapped.run(angles, self.adapter.rotations)
+        self.assertTrue(
+            torch.allclose(state_clean, state_noisy, atol=1e-6, rtol=1e-6),
+            "StochasticPauliSimulator(p=1e-12) must match StatevectorSimulator.run",
+        )
+        z_clean = self.adapter.sim.z_expectations(state_clean)
+        z_noisy = wrapped.z_expectations(state_noisy)
+        self.assertTrue(
+            torch.allclose(z_clean, z_noisy, atol=1e-6, rtol=1e-6),
+            "Z expectations at p=1e-12 must match the noiseless simulator",
+        )
 
     def test_p0_equals_noiseless_metric(self):
         baseline = evaluate_shock_l2(
@@ -290,6 +322,146 @@ class NoiseMitigationTests(unittest.TestCase):
             other_path = _write_record_tmp(tmp, "A0", 1, second)
             self.assertNotEqual(other_path, path)
             self.assertEqual(len(os.listdir(tmp)), 2)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch is required for noise-mitigation tests")
+class A3ArmTests(unittest.TestCase):
+    """A3 reuses a pre-trained A0 checkpoint and never trains or writes A0.
+
+    The frozen base and the target data are mocked, so no arm is trained and
+    no real data is used: only the A3 preconditions and record fields are
+    exercised.
+    """
+
+    def setUp(self):
+        self.device = torch.device("cpu")
+        self.tmp = tempfile.TemporaryDirectory()
+        self.out_dir = os.path.join(self.tmp.name, "mitigation")
+        os.makedirs(self.out_dir, exist_ok=True)
+        self.seed = 7
+        torch.manual_seed(0)
+        self.base = BaseOperator(width=8, modes=4, blocks=1)
+        self.base.eval()
+        self.base.requires_grad_(False)
+        self.adapter = build_feature_map_adapter(
+            "quantum_fm", self.base, budget=TINY_BUDGET
+        )
+        self.adapter.to(self.device)
+        self.adapter.eval()
+        self.split = _synthetic_split()
+        self.config = {
+            "n": GRID_N, "t_end": 1.0, "dt": 1e-3,
+            "sizes": {"train": 4, "val": 2, "test": 2},
+            "steps": 2, "batch_size": 2, "lr": 1e-3, "weight_decay": 0.0,
+            "budget": TINY_BUDGET, "n_qubits": 2, "layers": 1,
+            "safety_fraction": 0.25, "device": "cpu",
+            "eval_batch": 2, "width": 8, "modes": 4, "blocks": 3,
+            "base_steps": 400, "base_batch": 2, "base_lr": 1e-3, "base_seed": 0,
+            "cache_dir": None, "results_dir": None, "subdir": "",
+        }
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def _write_a0_record(self, best_lr=3e-4):
+        record = {
+            "arm": "A0", "seed": self.seed,
+            "best_lr": float(best_lr), "best_val_score": 0.5,
+        }
+        path = record_path(self.out_dir, "A0", self.seed)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(record, handle)
+        return path
+
+    def _write_a0_checkpoint(self):
+        path = checkpoint_path(self.out_dir, "A0", self.seed)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        torch.save(self.adapter.state_dict(), path)
+        return path
+
+    def _run_a3(self):
+        from experiment.mitigation_run import run_arm_seed
+        return run_arm_seed("A3", self.seed, self.config, self.out_dir, self.device)
+
+    @mock.patch("experiment.mitigation_run.torch.cuda.is_available", return_value=False)
+    @mock.patch("experiment.mitigation_run.load_frozen_base")
+    @mock.patch("experiment.mitigation_run.load_target_data")
+    @mock.patch("experiment.mitigation_run.verify_base_checksum")
+    @mock.patch("experiment.mitigation_run._sha256_module")
+    def test_a3_missing_a0_record_raises(
+        self, mock_sha, mock_verify, mock_data, mock_base, mock_cuda
+    ):
+        mock_base.return_value = self.base
+        mock_data.return_value = {
+            "train": self.split, "val": self.split, "test": self.split,
+        }
+        mock_verify.return_value = BASE_CHECKPOINT_SHA256
+        mock_sha.return_value = BASE_CHECKPOINT_SHA256
+        # Neither the A0 record nor the A0 checkpoint exists.
+        with self.assertRaises(FileNotFoundError) as ctx:
+            self._run_a3()
+        self.assertIn("run A0 first on the same machine", str(ctx.exception))
+
+    @mock.patch("experiment.mitigation_run.torch.cuda.is_available", return_value=False)
+    @mock.patch("experiment.mitigation_run.load_frozen_base")
+    @mock.patch("experiment.mitigation_run.load_target_data")
+    @mock.patch("experiment.mitigation_run.verify_base_checksum")
+    @mock.patch("experiment.mitigation_run._sha256_module")
+    def test_a3_missing_a0_checkpoint_raises(
+        self, mock_sha, mock_verify, mock_data, mock_base, mock_cuda
+    ):
+        mock_base.return_value = self.base
+        mock_data.return_value = {
+            "train": self.split, "val": self.split, "test": self.split,
+        }
+        mock_verify.return_value = BASE_CHECKPOINT_SHA256
+        mock_sha.return_value = BASE_CHECKPOINT_SHA256
+        # The A0 record exists but its checkpoint does not.
+        self._write_a0_record()
+        with self.assertRaises(FileNotFoundError) as ctx:
+            self._run_a3()
+        self.assertIn("run A0 first on the same machine", str(ctx.exception))
+        self.assertFalse(
+            os.path.exists(checkpoint_path(self.out_dir, "A0", self.seed))
+        )
+
+    @mock.patch("experiment.mitigation_run.torch.cuda.is_available", return_value=False)
+    @mock.patch("experiment.mitigation_run.load_frozen_base")
+    @mock.patch("experiment.mitigation_run.load_target_data")
+    @mock.patch("experiment.mitigation_run.verify_base_checksum")
+    @mock.patch("experiment.mitigation_run._sha256_module")
+    def test_a3_never_writes_a0_checkpoint(
+        self, mock_sha, mock_verify, mock_data, mock_base, mock_cuda
+    ):
+        mock_base.return_value = self.base
+        mock_data.return_value = {
+            "train": self.split, "val": self.split, "test": self.split,
+        }
+        mock_verify.return_value = BASE_CHECKPOINT_SHA256
+        mock_sha.return_value = BASE_CHECKPOINT_SHA256
+        self._write_a0_record()
+        ckpt_path = self._write_a0_checkpoint()
+        before_bytes = open(ckpt_path, "rb").read()
+        before_mtime = os.path.getmtime(ckpt_path)
+        checkpoints_dir = os.path.join(self.out_dir, "checkpoints")
+        before_listing = sorted(os.listdir(checkpoints_dir))
+
+        self._run_a3()
+
+        after_bytes = open(ckpt_path, "rb").read()
+        after_mtime = os.path.getmtime(ckpt_path)
+        after_listing = sorted(os.listdir(checkpoints_dir))
+        self.assertEqual(after_bytes, before_bytes, "A3 must not rewrite the A0 checkpoint")
+        self.assertEqual(after_mtime, before_mtime, "A3 must not touch the A0 checkpoint")
+        self.assertEqual(after_listing, before_listing, "A3 must not write any checkpoint")
+        # A3 does write its own record, which carries the A0 best_lr.
+        record_path_a3 = record_path(self.out_dir, "A3", self.seed)
+        self.assertTrue(os.path.exists(record_path_a3))
+        with open(record_path_a3, "r", encoding="utf-8") as handle:
+            record = json.load(handle)
+        self.assertEqual(record["a0_best_lr"], 3e-4)
+        self.assertEqual(record["a0_seed"], self.seed)
+        self.assertEqual(record["p_train"], 0.0)
 
 
 def _write_record_tmp(out_dir, arm, seed, record):
