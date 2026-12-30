@@ -216,6 +216,12 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
     if arm not in ARMS:
         raise ValueError(f"unknown arm {arm!r}; expected one of {list(ARMS)}")
 
+    path = record_path(out_dir, arm, seed)
+    if os.path.exists(path):
+        print(f"[skip] {path} already exists; not recomputing")
+        with open(path, "r", encoding="utf-8") as handle:
+            return json.load(handle)
+
     started_all = time.perf_counter()
     device = resolve_device(config.get("device", "auto"))
     if torch.device(device).type == "cpu" and torch.cuda.is_available():
@@ -224,12 +230,6 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
             "loop would still use CUDA. Use --device auto or cuda, or hide the "
             "GPU with CUDA_VISIBLE_DEVICES=''."
         )
-
-    path = record_path(out_dir, arm, seed)
-    if os.path.exists(path):
-        print(f"[skip] {path} already exists; not recomputing")
-        with open(path, "r", encoding="utf-8") as handle:
-            return json.load(handle)
 
     base = load_frozen_base(config, device)
     base_checksum_before = verify_base_checksum(base, f"before run {arm} seed {seed}")

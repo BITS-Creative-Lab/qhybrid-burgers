@@ -14,6 +14,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if REPO_ROOT not in sys.path:
@@ -22,13 +23,13 @@ if REPO_ROOT not in sys.path:
 try:
     import numpy as np
     import torch
+    import torch.nn.functional as F
 
     from experiment.models import (
         BaseOperator,
+        _reshape_feature_map,
         build_feature_map_adapter,
-        count_parameters,
         forward_with_adapter,
-        trainable_parameter_count,
     )
     from experiment.noise_mitigation import (
         ARMS,
@@ -40,7 +41,6 @@ try:
         evaluate_mean_r,
         evaluate_shock_l2,
         least_squares_rescaling,
-        load_frozen_base,
         p_tag,
         primary_config,
         record_path,
@@ -53,8 +53,8 @@ try:
 except ImportError:  # pragma: no cover - environment dependent
     HAVE_TORCH = False
 
-# Small CPU-friendly feature-map adapter: width 8 -> budget ~48 gives
-# n_qubits=2, layers=1 (42 + 6*1 = 48).
+# Small CPU-friendly feature-map adapter: width 8 -> budget 48 gives
+# n_qubits=2, layers=1 (2*(2*8+1+3*1)+8 = 48).
 TINY_BUDGET = 48.0
 GRID_N = 16
 BATCH = 2
@@ -93,18 +93,17 @@ class NoiseMitigationTests(unittest.TestCase):
     # --- p = 0 equals the noiseless output -------------------------------
 
     def test_p0_equals_noiseless_forward(self):
-        x, b, n, w = __import__("experiment.models", fromlist=["_reshape_feature_map"])._reshape_feature_map(
-            torch.from_numpy(self.split["u0"]).float().unsqueeze(1)
-        )
+        u0_t = torch.from_numpy(self.split["u0"]).float().unsqueeze(1)
+        with torch.no_grad():
+            h = self.base.features(u0_t)  # [B, W, N]
+        x, b, n, w = _reshape_feature_map(h)
         angles = self.adapter.encode(x)
-        # Direct noiseless run.
-        z_clean = self.adapter.sim.run(angles, self.adapter.rotations)
-        z_clean = self.adapter.sim.z_expectations(z_clean)
-        # Wrapped with p = 0.
+        z_clean = self.adapter.sim.z_expectations(
+            self.adapter.sim.run(angles, self.adapter.rotations)
+        )
         gen = torch.Generator().manual_seed(123)
         wrapped = StochasticPauliSimulator(self.adapter.sim, 0.0, gen)
-        z_noisy = wrapped.run(angles, self.adapter.rotations)
-        z_noisy = wrapped.z_expectations(z_noisy)
+        z_noisy = wrapped.z_expectations(wrapped.run(angles, self.adapter.rotations))
         self.assertTrue(torch.equal(z_clean, z_noisy))
 
     def test_p0_equals_noiseless_metric(self):
@@ -112,26 +111,35 @@ class NoiseMitigationTests(unittest.TestCase):
             self.base, self.adapter, self.split, self.device, self.eval_batch,
             self.dx, p_eval=0.0, noise_seed=0,
         )
-        for p_eval in (0.0,):
-            zero = evaluate_shock_l2(
-                self.base, self.adapter, self.split, self.device, self.eval_batch,
-                self.dx, p_eval=p_eval, noise_seed=0,
-            )
-            self.assertEqual(zero, baseline)
-            self.assertTrue(math.isfinite(zero))
-
-    def test_nonzero_p_changes_output(self):
-        clean = evaluate_shock_l2(
+        self.assertTrue(math.isfinite(baseline))
+        zero = evaluate_shock_l2(
             self.base, self.adapter, self.split, self.device, self.eval_batch,
             self.dx, p_eval=0.0, noise_seed=0,
         )
-        noisy = evaluate_shock_l2(
-            self.base, self.adapter, self.split, self.device, self.eval_batch,
-            self.dx, p_eval=0.05, noise_seed=7,
+        self.assertEqual(zero, baseline)
+
+    def test_nonzero_p_changes_output(self):
+        u0_t = torch.from_numpy(self.split["u0"]).float().unsqueeze(1)
+        with torch.no_grad():
+            h = self.base.features(u0_t)  # [B, W, N]
+        x, b, n, w = _reshape_feature_map(h)
+        angles = self.adapter.encode(x)
+        z_clean = self.adapter.sim.z_expectations(
+            self.adapter.sim.run(angles, self.adapter.rotations)
         )
-        self.assertTrue(math.isfinite(noisy))
-        # p = 0.05 should move the metric off the noiseless value.
-        self.assertNotEqual(clean, noisy)
+        # Force a Pauli-X (error type 1) on qubit 0 of batch element 0 with
+        # p = 1.0 (an error is certain), so the noisy state must differ.
+        nq = self.adapter.sim.n
+        batch_size = angles.shape[0]
+        errors = torch.zeros(batch_size * nq, dtype=torch.int64)
+        errors[0] = 1  # batch 0, qubit 0 -> X
+        gen = torch.Generator().manual_seed(0)
+        with mock.patch.object(
+            torch, "multinomial", side_effect=lambda *a, **k: errors.reshape(-1, 1)
+        ):
+            wrapped = StochasticPauliSimulator(self.adapter.sim, 1.0, gen)
+            z_noisy = wrapped.z_expectations(wrapped.run(angles, self.adapter.rotations))
+        self.assertFalse(torch.allclose(z_clean, z_noisy, atol=1e-6))
 
     # --- noise in training changes gradients but keeps the base frozen ----
 
@@ -142,8 +150,9 @@ class NoiseMitigationTests(unittest.TestCase):
             .unsqueeze(1)
         )
         train_uT = torch.from_numpy(np.ascontiguousarray(self.split["uT"])).float()
+        idx = torch.randint(0, train_u0.shape[0], (2,))
 
-        base_before = self.base.state_dict()
+        base_before = {name: t.detach().clone() for name, t in self.base.state_dict().items()}
 
         def one_step(p_train):
             torch.manual_seed(0)
@@ -154,24 +163,21 @@ class NoiseMitigationTests(unittest.TestCase):
             adapter.train()
             params = [p for p in adapter.parameters() if p.requires_grad]
             optimizer = torch.optim.Adam(params, lr=1e-3)
-            idx = torch.randint(0, train_u0.shape[0], (2,))
-            gen = torch.Generator().manual_seed(99)
-            sim = (
-                StochasticPauliSimulator(adapter.sim, p_train, gen)
-                if p_train > 0
-                else adapter.sim
-            )
+            original_sim = adapter.sim
+            sim = original_sim
+            if p_train > 0:
+                gen = torch.Generator().manual_seed(99)
+                sim = StochasticPauliSimulator(original_sim, p_train, gen)
             adapter.sim = sim
             try:
                 pred = forward_with_adapter(self.base, adapter, train_u0[idx])[:, 0, :]
-                loss = torch.nn.functional.mse_loss(pred, train_uT[idx])
+                loss = F.mse_loss(pred, train_uT[idx])
                 optimizer.zero_grad(set_to_none=True)
                 loss.backward()
                 optimizer.step()
             finally:
-                adapter.sim = sim if isinstance(sim, StochasticPauliSimulator) else adapter.sim
-            grads = [p.grad.detach().clone() for p in params if p.grad is not None]
-            return grads
+                adapter.sim = original_sim
+            return [p.grad.detach().clone() for p in params if p.grad is not None]
 
         g_clean = one_step(0.0)
         g_noisy = one_step(0.05)
@@ -194,11 +200,13 @@ class NoiseMitigationTests(unittest.TestCase):
         self.assertEqual(report["primary_n_qubits"], 2)
         self.assertEqual(report["primary_layers"], 1)
         self.assertEqual(report["primary_params_trainable"], 48)
-        # One layer -> A2 removes one qubit instead.
+        # One layer: A2 cannot reduce below 2 qubits, so it keeps the count.
         self.assertEqual(report["reason"], "primary has one layer; removed one qubit")
-        self.assertEqual(report["a2_n_qubits"], 1)  # max(2, 2-1) = 2 actually
+        self.assertEqual(report["a2_n_qubits"], 2)
+        self.assertEqual(report["a2_layers"], 1)
+        self.assertEqual(report["a2_params_trainable"], 48)
+        self.assertEqual(report["distance_from_budget"], 0.0)
         self.assertTrue(report["within_5pct"])
-        self.assertEqual(report["budget"], TINY_BUDGET)
 
     def test_a2_real_primary_configuration(self):
         """With the real width-44 base the primary is 2 qubits / 13 layers / 300 params;
@@ -206,7 +214,7 @@ class NoiseMitigationTests(unittest.TestCase):
         from experiment.models import DEFAULT_WIDTH
 
         base = BaseOperator(width=DEFAULT_WIDTH, modes=12, blocks=3)
-        report = a2_config(base, budget=DEFAULT_BUDGET if False else 300.0)
+        report = a2_config(base, budget=300.0)
         self.assertEqual(report["primary_n_qubits"], 2)
         self.assertEqual(report["primary_layers"], 13)
         self.assertEqual(report["primary_params_trainable"], 300)
@@ -223,15 +231,12 @@ class NoiseMitigationTests(unittest.TestCase):
     def test_least_squares_rescaling(self):
         rng = np.random.default_rng(1)
         z_noisy = rng.standard_normal(20)
-        # Exact scaling: noiseless = c * noisy.
         c_true = 2.5
         z_noiseless = c_true * z_noisy
         self.assertAlmostEqual(least_squares_rescaling(z_noisy, z_noiseless), c_true)
-        # Identity when equal.
         self.assertAlmostEqual(
             least_squares_rescaling(z_noisy, z_noisy), 1.0, places=6
         )
-        # Zero noisy energy -> 1.0.
         self.assertEqual(least_squares_rescaling(np.zeros(5), np.ones(5)), 1.0)
 
     def test_a3_rescaling_factors_structure(self):
@@ -248,7 +253,7 @@ class NoiseMitigationTests(unittest.TestCase):
             self.assertTrue(math.isfinite(factor))
             self.assertGreater(factor, 0.0)
         # p = 0 maps noiseless to noiseless -> factor 1.0.
-        self.assertAlmostEqual(factors["factors"]["0.0"], 1.0, places=6)
+        self.assertAlmostEqual(factors["factors"][p_tag(0.0)], 1.0, places=6)
 
     # --- bootstrap on a toy example --------------------------------------
 
@@ -257,11 +262,10 @@ class NoiseMitigationTests(unittest.TestCase):
         lo, hi = bootstrap_ci(diffs, n_resamples=1000, rng_seed=2026)
         self.assertLessEqual(lo, -0.5)
         self.assertGreaterEqual(hi, -0.5)
+        self.assertTrue(hi < 0.0)
         # Deterministic on repeat.
         lo2, hi2 = bootstrap_ci(diffs, n_resamples=1000, rng_seed=2026)
         self.assertEqual((lo, hi), (lo2, hi2))
-        # Known sign: clearly negative differences -> CI below zero.
-        self.assertTrue(hi < 0.0)
 
     # --- record resume / no-overwrite behaviour --------------------------
 
@@ -283,7 +287,6 @@ class NoiseMitigationTests(unittest.TestCase):
             self.assertEqual(os.path.getmtime(path), mtime_before)
             self.assertEqual(os.listdir(tmp), [os.path.basename(path)])
 
-            # A different seed gets its own new record file.
             other_path = _write_record_tmp(tmp, "A0", 1, second)
             self.assertNotEqual(other_path, path)
             self.assertEqual(len(os.listdir(tmp)), 2)
@@ -321,10 +324,6 @@ class MitigationRunResumeTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             out_dir = os.path.join(tmp, "mitigation")
-            # The base checkpoint does not exist in a temp dir; run_arm_seed
-            # raises FileNotFoundError before writing anything.  Instead we
-            # exercise the resume/no-overwrite path by pre-writing a record and
-            # confirming run_arm_seed returns it without modifying it.
             record = {"arm": "A0", "seed": 3, "marker": "pre-existing"}
             path = record_path(out_dir, "A0", 3)
             os.makedirs(out_dir, exist_ok=True)
