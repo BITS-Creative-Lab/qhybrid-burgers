@@ -13,14 +13,14 @@ Result (`results/exp/real/analysis.json`, `decision: success`):
 
 The rule is met.
 
-## Guide decision
+## Decision record
 
-- Guide(s): [FILL IN: name(s)]
-- Date: [FILL IN]
-- Form of approval (meeting, email, message): [FILL IN]
-- Recorded by: [FILL IN]
+- Decision made by: Pradyun Kumar Sinha
+- Date: 2026-12-30
+- Form of approval: approved on GitHub (this pull request)
+- Recorded by: Pradyun Kumar Sinha
 
-As reported by the team: the guides asked the team to continue to investigate the approach further. The approval is to continue the work, not a finding that the hypothesis is confirmed.
+Guides: their names and the form of their approval are not recorded here. As reported by the team, the guides asked the team to continue to investigate the approach further. The approval is to continue the work, not a finding that the hypothesis is confirmed.
 
 ## What this decision does not claim
 
@@ -33,6 +33,6 @@ As reported by the team: the guides asked the team to continue to investigate th
 ## Open items
 
 - Checkpoint hash: Addendum 1 records `e18705c8...`; the file `results/exp/checkpoints/base_w44_m12_b3_s1200_seed0.pt` computes to `53eaef74...`. Cause not found.
-- Whether the guides explicitly accept the post-pilot redesign: [FILL IN].
+- Post-pilot redesign (Addendum 1): accepted by Pradyun Kumar Sinha on 2026-12-30. Explicit acceptance by the guides is not recorded here.
 - Cause of depolarizing differences across GPUs with the same noise seed: untraced.
 - Large-model stage: parameter budget and package installation to be decided; VRAM figures in `results/` are estimates.
