@@ -367,6 +367,7 @@ def a2_config(base: BaseOperator, budget: float = DEFAULT_BUDGET) -> dict:
     )
     params = int(trainable_parameter_count(adapter))
     return {
+        "adapter": adapter,
         "reason": reason,
         "primary_n_qubits": n_qubits,
         "primary_layers": layers,
@@ -517,6 +518,25 @@ def build_arm_adapter(arm: str, base, budget: float = DEFAULT_BUDGET):
     if arm == "A2":
         return a2_config(base, budget=budget)["adapter"]
     return build_feature_map_adapter("quantum_fm", base, budget=budget)
+
+
+def load_checkpoint_into_adapter(path: str, adapter_name: str, base, device, budget: float):
+    """Load a trained adapter ``state_dict`` onto a freshly built adapter."""
+    import torch
+
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"adapter checkpoint not found at {path}")
+    checkpoint = torch.load(path, map_location=device, weights_only=True)
+    if isinstance(checkpoint, dict) and "state_dict" in checkpoint:
+        state_dict = checkpoint["state_dict"]
+    else:
+        state_dict = checkpoint
+    adapter = build_feature_map_adapter(adapter_name, base, budget=budget)
+    adapter.load_state_dict(state_dict)
+    adapter.to(device)
+    adapter.eval()
+    adapter.requires_grad_(False)
+    return adapter
 
 
 def base_checkpoint_path(config: dict) -> str:

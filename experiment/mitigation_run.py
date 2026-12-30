@@ -78,6 +78,7 @@ from experiment.noise_mitigation import (
     record_path,
     save_checkpoint,
     verify_base_checksum,
+    _sha256_module,
 )
 from experiment.train import _load_checkpoint, _sample_order, resolve_device
 
@@ -302,7 +303,9 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
             seed=int(seed),
         )
         adapter = a0_adapter
-        params = trainable_parameter_count(adapter)
+        full_config["n_qubits"] = int(a0_adapter.n_qubits)
+        full_config["layers"] = int(a0_adapter.layers)
+        params = count_parameters(adapter)
         profile = {}
         for p_eval in P_EVAL:
             z_scale = factors["factors"][p_tag(p_eval)]
@@ -323,6 +326,8 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
             {
                 "p_train": 0.0,
                 "params_trainable": int(params),
+                "actual_n_qubits": int(a0_adapter.n_qubits),
+                "actual_layers": int(a0_adapter.layers),
                 "wall_time_s": float(wall_time),
                 "step_time_s": float(wall_time / max(1, config["steps"])),
                 "base_checksum_before": base_checksum_before,
@@ -344,6 +349,8 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
     best_adapter, best_lr, best_val, rows = _sweep_lr_arm(
         arm, seed, config, base, device, data, dx, float(p_train)
     )
+    full_config["n_qubits"] = int(best_adapter.n_qubits)
+    full_config["layers"] = int(best_adapter.layers)
     save_checkpoint(best_adapter, out_dir, arm, seed)
     params = trainable_parameter_count(best_adapter)
     profile = _evaluate_test_profile(
@@ -364,6 +371,8 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
             "best_lr": float(best_lr),
             "best_val_score": float(best_val),
             "params_trainable": int(params),
+            "actual_n_qubits": int(best_adapter.n_qubits),
+            "actual_layers": int(best_adapter.layers),
             "wall_time_s": float(wall_time),
             "step_time_s": float(wall_time / max(1, config["steps"])),
             "base_checksum_before": base_checksum_before,
@@ -450,6 +459,15 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--budget", type=float, default=DEFAULT_BUDGET,
         help=f"adapter trainable parameter budget (default {DEFAULT_BUDGET})",
+    )
+    parser.add_argument(
+        "--n", type=int, default=128, help="grid size (default 128)",
+    )
+    parser.add_argument(
+        "--t-end", type=float, default=1.0, help="final time (default 1.0)",
+    )
+    parser.add_argument(
+        "--dt", type=float, default=1e-3, help="time step (default 1e-3)",
     )
     parser.add_argument(
         "--device", default=None, help="cpu, cuda, or auto (default auto)",
