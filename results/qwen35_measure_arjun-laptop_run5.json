@@ -1,0 +1,778 @@
+{
+  "task": "143",
+  "worker": "arjun-laptop",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "git_sha": "cea2f1b1074043d220b9223c92418631fda02337",
+  "git_branch": "task/143-arjun-laptop",
+  "date_local": "2026-12-30 16:40:30",
+  "config": {
+    "quantization": "4bit",
+    "bitsandbytes": {
+      "load_in_4bit": true,
+      "load_in_8bit": false,
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": true,
+      "bnb_4bit_compute_dtype": "bfloat16"
+    },
+    "device_map": {
+      "": 0
+    },
+    "use_kernels": false,
+    "prompt": "The quick brown fox jumps over the lazy dog.",
+    "use_cache": false,
+    "lora_counting": {
+      "lora_alpha": "r (does not change parameter count)",
+      "lora_dropout": 0.0,
+      "bias": "none",
+      "ranks": [
+        1,
+        2,
+        4
+      ],
+      "target_modules_regex": "exact fullmatch names of text-decoder Linear/Linear4bit modules"
+    }
+  },
+  "seeds": {
+    "torch_manual_seed": 0
+  },
+  "versions": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.11.0+cu128",
+    "torch_cuda": "12.8",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.16.0",
+    "huggingface_hub": "2.8.0"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "gpu_before": {
+      "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 904, 8151, 621.01, 0",
+      "stderr": "",
+      "returncode": 0
+    },
+    "torch_cuda_available": true,
+    "torch_device_count": 1,
+    "torch_device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "torch_device_total_memory_bytes": 8518369280
+  },
+  "status": "success",
+  "tokenizer": {
+    "load_time_s": 0.7160908999999265,
+    "class": "Qwen3_5Tokenizer",
+    "vocab_size": 248044,
+    "prompt_ids": [
+      760,
+      3841,
+      13477,
+      37550,
+      33075,
+      888,
+      279,
+      15217,
+      5388,
+      13
+    ],
+    "n_tokens": 10
+  },
+  "model_load": {
+    "load_time_s": 14.195325099999991,
+    "class": "Qwen3_5ForConditionalGeneration",
+    "hf_device_map": null,
+    "torch_cuda_memory_allocated_after_load": 3302098432,
+    "torch_cuda_max_memory_allocated_after_load": 3324461056,
+    "torch_cuda_max_memory_reserved_after_load": 3347054592,
+    "nvidia_smi_after_load": {
+      "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 4208, 8151, 621.01, 5",
+      "stderr": "",
+      "returncode": 0
+    },
+    "param_dtypes": {
+      "torch.bfloat16": 640922112,
+      "torch.uint8": 1949171712
+    },
+    "total_params": 2590093824
+  },
+  "text_config": {
+    "hidden_size": 2560,
+    "intermediate_size": 9216,
+    "num_hidden_layers": 32,
+    "layer_types": [
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention",
+      "linear_attention",
+      "linear_attention",
+      "linear_attention",
+      "full_attention"
+    ],
+    "num_attention_heads": 16,
+    "num_key_value_heads": 4,
+    "head_dim": 256,
+    "vocab_size": 248320,
+    "tie_word_embeddings": true,
+    "attn_output_gate": true,
+    "model_type": "qwen3_5_text"
+  },
+  "top_level_config": {
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "model_type": "qwen3_5",
+    "tie_word_embeddings": true
+  },
+  "hash_check": {
+    "method": "sha256 of raw tensor bytes (data + quant_state tensors for Params4bit)",
+    "selected": [
+      "model.language_model.embed_tokens.weight",
+      "model.language_model.layers.0.linear_attn.in_proj_qkv.weight",
+      "model.language_model.layers.0.linear_attn.out_proj.weight",
+      "model.language_model.layers.3.self_attn.q_proj.weight",
+      "model.language_model.layers.3.self_attn.o_proj.weight",
+      "model.language_model.layers.0.mlp.gate_proj.weight",
+      "model.language_model.layers.0.mlp.down_proj.weight",
+      "model.language_model.norm.weight",
+      "model.visual.patch_embed.proj.weight"
+    ],
+    "before": {
+      "model.language_model.embed_tokens.weight": "52f360182ad6d518608a6233c77a227c722328dcc502733d2b5984887cb148de",
+      "model.language_model.layers.0.linear_attn.in_proj_qkv.weight": "a528b9fd0dc9791c96030b482bb8ca0dec3e3b15a7d882a110756105d0fd6889",
+      "model.language_model.layers.0.linear_attn.out_proj.weight": "f2d27c4b363c956ec98e173df28442b1c2ac04037a889c27b7dcf5dc139d547c",
+      "model.language_model.layers.3.self_attn.q_proj.weight": "fb7086f5918356c57523b440646c7c1b336d3f47151845edfb113e3915fd4bac",
+      "model.language_model.layers.3.self_attn.o_proj.weight": "35c0e6e9aa8ac73d42258946e8712c84cd6b8a84410b5ff66aa5f6a73b5d57fe",
+      "model.language_model.layers.0.mlp.gate_proj.weight": "1f1e8af6e6125ab8f832585da234fe030abf87e01373395d25878082284d6e70",
+      "model.language_model.layers.0.mlp.down_proj.weight": "dec12c17304512ebbda587240ab0e0499b202c7041041087478360d58ebe6df3",
+      "model.language_model.norm.weight": "662e762baf21f8e0946645bc029d2965c9f6b72db79d461cd0dbdc7c52e4de69",
+      "model.visual.patch_embed.proj.weight": "1beef6e3c15f3465998beb224a2e26aa66194cfe3d1f17009ade90d27a8521f6"
+    },
+    "after": {
+      "model.language_model.embed_tokens.weight": "52f360182ad6d518608a6233c77a227c722328dcc502733d2b5984887cb148de",
+      "model.language_model.layers.0.linear_attn.in_proj_qkv.weight": "a528b9fd0dc9791c96030b482bb8ca0dec3e3b15a7d882a110756105d0fd6889",
+      "model.language_model.layers.0.linear_attn.out_proj.weight": "f2d27c4b363c956ec98e173df28442b1c2ac04037a889c27b7dcf5dc139d547c",
+      "model.language_model.layers.3.self_attn.q_proj.weight": "fb7086f5918356c57523b440646c7c1b336d3f47151845edfb113e3915fd4bac",
+      "model.language_model.layers.3.self_attn.o_proj.weight": "35c0e6e9aa8ac73d42258946e8712c84cd6b8a84410b5ff66aa5f6a73b5d57fe",
+      "model.language_model.layers.0.mlp.gate_proj.weight": "1f1e8af6e6125ab8f832585da234fe030abf87e01373395d25878082284d6e70",
+      "model.language_model.layers.0.mlp.down_proj.weight": "dec12c17304512ebbda587240ab0e0499b202c7041041087478360d58ebe6df3",
+      "model.language_model.norm.weight": "662e762baf21f8e0946645bc029d2965c9f6b72db79d461cd0dbdc7c52e4de69",
+      "model.visual.patch_embed.proj.weight": "1beef6e3c15f3465998beb224a2e26aa66194cfe3d1f17009ade90d27a8521f6"
+    },
+    "equal": true,
+    "changed": []
+  },
+  "forward": {
+    "input_shape": [
+      1,
+      10
+    ],
+    "n_tokens": 10,
+    "forward_time_s": 2.8656005000000278,
+    "tokens_per_second": 3.4896699662077473,
+    "logits_shape": [
+      1,
+      10,
+      248320
+    ],
+    "logits_dtype": "torch.bfloat16",
+    "logits_all_finite": true,
+    "logits_abs_max": 19.75,
+    "logits_mean": -1.9995783567428589,
+    "torch_cuda_memory_allocated_before_forward": 3302098944,
+    "torch_cuda_memory_allocated_after_forward": 3315585024,
+    "torch_cuda_max_memory_allocated_after_forward": 3332551168,
+    "torch_cuda_max_memory_reserved_after_forward": 3361734656,
+    "torch_cuda_peak_overall_load_and_forward": 3332551168,
+    "nvidia_smi_after_forward": {
+      "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 4234, 8151, 621.01, 33",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  "text_decoder_linear_modules": {
+    "summary": [
+      {
+        "layer_type": "linear_attention",
+        "block": "linear_attn",
+        "leaf": "out_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          2560,
+          4096
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "linear_attn",
+        "leaf": "in_proj_qkv",
+        "class": "Linear4bit",
+        "weight_shape": [
+          8192,
+          2560
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "linear_attn",
+        "leaf": "in_proj_z",
+        "class": "Linear4bit",
+        "weight_shape": [
+          4096,
+          2560
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "linear_attn",
+        "leaf": "in_proj_b",
+        "class": "Linear4bit",
+        "weight_shape": [
+          32,
+          2560
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "linear_attn",
+        "leaf": "in_proj_a",
+        "class": "Linear4bit",
+        "weight_shape": [
+          32,
+          2560
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "mlp",
+        "leaf": "gate_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          9216,
+          2560
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "mlp",
+        "leaf": "up_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          9216,
+          2560
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "linear_attention",
+        "block": "mlp",
+        "leaf": "down_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          2560,
+          9216
+        ],
+        "count": 24
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "self_attn",
+        "leaf": "q_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          8192,
+          2560
+        ],
+        "count": 8
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "self_attn",
+        "leaf": "k_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          1024,
+          2560
+        ],
+        "count": 8
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "self_attn",
+        "leaf": "v_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          1024,
+          2560
+        ],
+        "count": 8
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "self_attn",
+        "leaf": "o_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          2560,
+          4096
+        ],
+        "count": 8
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "mlp",
+        "leaf": "gate_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          9216,
+          2560
+        ],
+        "count": 8
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "mlp",
+        "leaf": "up_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          9216,
+          2560
+        ],
+        "count": 8
+      },
+      {
+        "layer_type": "full_attention",
+        "block": "mlp",
+        "leaf": "down_proj",
+        "class": "Linear4bit",
+        "weight_shape": [
+          2560,
+          9216
+        ],
+        "count": 8
+      }
+    ],
+    "total_matched": 248,
+    "layer_types_counts": {
+      "full_attention": 8,
+      "linear_attention": 24
+    }
+  },
+  "lora_counts": {
+    "peft_version": "0.22.0",
+    "note": "Counts are actual trainable parameters of PEFT LoRA adapters attached to the loaded Qwen3.5-4B text decoder in 4-bit. Only the requested attach-point modules are targeted (exact module-name regex, fullmatch); base weights stay frozen. Cross-checked against r*(in_features+out_features) per linear module. lora_alpha=r, bias=none, dropout=0.",
+    "groups": {
+      "attention_full_only": {
+        "n_modules": 32,
+        "layer_types_included": [
+          "full_attention"
+        ],
+        "blocks_included": [
+          "self_attn"
+        ],
+        "signature_counts": {
+          "full_attention|self_attn.k_proj": 8,
+          "full_attention|self_attn.o_proj": 8,
+          "full_attention|self_attn.q_proj": 8,
+          "full_attention|self_attn.v_proj": 8
+        },
+        "expected_by_r_shape_formula": {
+          "1": 196608,
+          "2": 393216,
+          "4": 786432
+        },
+        "ranks": {
+          "1": {
+            "trainable_parameters": 196608,
+            "lora_parameter_sum": 196608,
+            "expected_from_shape_formula": 196608,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 32,
+            "n_targeted_named": 32,
+            "n_targeted_modules_requested": 32,
+            "n_lora_tensors": 64
+          },
+          "2": {
+            "trainable_parameters": 393216,
+            "lora_parameter_sum": 393216,
+            "expected_from_shape_formula": 393216,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 32,
+            "n_targeted_named": 32,
+            "n_targeted_modules_requested": 32,
+            "n_lora_tensors": 64
+          },
+          "4": {
+            "trainable_parameters": 786432,
+            "lora_parameter_sum": 786432,
+            "expected_from_shape_formula": 786432,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 32,
+            "n_targeted_named": 32,
+            "n_targeted_modules_requested": 32,
+            "n_lora_tensors": 64
+          }
+        }
+      },
+      "attention_linear_only": {
+        "n_modules": 120,
+        "layer_types_included": [
+          "linear_attention"
+        ],
+        "blocks_included": [
+          "linear_attn"
+        ],
+        "signature_counts": {
+          "linear_attention|linear_attn.in_proj_a": 24,
+          "linear_attention|linear_attn.in_proj_b": 24,
+          "linear_attention|linear_attn.in_proj_qkv": 24,
+          "linear_attention|linear_attn.in_proj_z": 24,
+          "linear_attention|linear_attn.out_proj": 24
+        },
+        "expected_by_r_shape_formula": {
+          "1": 701952,
+          "2": 1403904,
+          "4": 2807808
+        },
+        "ranks": {
+          "1": {
+            "trainable_parameters": 701952,
+            "lora_parameter_sum": 701952,
+            "expected_from_shape_formula": 701952,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 152,
+            "n_targeted_named": 120,
+            "n_targeted_modules_requested": 120,
+            "n_lora_tensors": 240
+          },
+          "2": {
+            "trainable_parameters": 1403904,
+            "lora_parameter_sum": 1403904,
+            "expected_from_shape_formula": 1403904,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 152,
+            "n_targeted_named": 120,
+            "n_targeted_modules_requested": 120,
+            "n_lora_tensors": 240
+          },
+          "4": {
+            "trainable_parameters": 2807808,
+            "lora_parameter_sum": 2807808,
+            "expected_from_shape_formula": 2807808,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 152,
+            "n_targeted_named": 120,
+            "n_targeted_modules_requested": 120,
+            "n_lora_tensors": 240
+          }
+        }
+      },
+      "attention_all": {
+        "n_modules": 152,
+        "layer_types_included": [
+          "full_attention",
+          "linear_attention"
+        ],
+        "blocks_included": [
+          "linear_attn",
+          "self_attn"
+        ],
+        "signature_counts": {
+          "full_attention|self_attn.k_proj": 8,
+          "full_attention|self_attn.o_proj": 8,
+          "full_attention|self_attn.q_proj": 8,
+          "full_attention|self_attn.v_proj": 8,
+          "linear_attention|linear_attn.in_proj_a": 24,
+          "linear_attention|linear_attn.in_proj_b": 24,
+          "linear_attention|linear_attn.in_proj_qkv": 24,
+          "linear_attention|linear_attn.in_proj_z": 24,
+          "linear_attention|linear_attn.out_proj": 24
+        },
+        "expected_by_r_shape_formula": {
+          "1": 898560,
+          "2": 1797120,
+          "4": 3594240
+        },
+        "ranks": {
+          "1": {
+            "trainable_parameters": 898560,
+            "lora_parameter_sum": 898560,
+            "expected_from_shape_formula": 898560,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 152,
+            "n_targeted_named": 152,
+            "n_targeted_modules_requested": 152,
+            "n_lora_tensors": 304
+          },
+          "2": {
+            "trainable_parameters": 1797120,
+            "lora_parameter_sum": 1797120,
+            "expected_from_shape_formula": 1797120,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 152,
+            "n_targeted_named": 152,
+            "n_targeted_modules_requested": 152,
+            "n_lora_tensors": 304
+          },
+          "4": {
+            "trainable_parameters": 3594240,
+            "lora_parameter_sum": 3594240,
+            "expected_from_shape_formula": 3594240,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 152,
+            "n_targeted_named": 152,
+            "n_targeted_modules_requested": 152,
+            "n_lora_tensors": 304
+          }
+        }
+      },
+      "mlp_only": {
+        "n_modules": 96,
+        "layer_types_included": [
+          "full_attention",
+          "linear_attention"
+        ],
+        "blocks_included": [
+          "mlp"
+        ],
+        "signature_counts": {
+          "full_attention|mlp.down_proj": 8,
+          "full_attention|mlp.gate_proj": 8,
+          "full_attention|mlp.up_proj": 8,
+          "linear_attention|mlp.down_proj": 24,
+          "linear_attention|mlp.gate_proj": 24,
+          "linear_attention|mlp.up_proj": 24
+        },
+        "expected_by_r_shape_formula": {
+          "1": 1130496,
+          "2": 2260992,
+          "4": 4521984
+        },
+        "ranks": {
+          "1": {
+            "trainable_parameters": 1130496,
+            "lora_parameter_sum": 1130496,
+            "expected_from_shape_formula": 1130496,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 96,
+            "n_targeted_modules_requested": 96,
+            "n_lora_tensors": 192
+          },
+          "2": {
+            "trainable_parameters": 2260992,
+            "lora_parameter_sum": 2260992,
+            "expected_from_shape_formula": 2260992,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 96,
+            "n_targeted_modules_requested": 96,
+            "n_lora_tensors": 192
+          },
+          "4": {
+            "trainable_parameters": 4521984,
+            "lora_parameter_sum": 4521984,
+            "expected_from_shape_formula": 4521984,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 96,
+            "n_targeted_modules_requested": 96,
+            "n_lora_tensors": 192
+          }
+        }
+      },
+      "both_all": {
+        "n_modules": 248,
+        "layer_types_included": [
+          "full_attention",
+          "linear_attention"
+        ],
+        "blocks_included": [
+          "linear_attn",
+          "mlp",
+          "self_attn"
+        ],
+        "signature_counts": {
+          "full_attention|mlp.down_proj": 8,
+          "full_attention|mlp.gate_proj": 8,
+          "full_attention|mlp.up_proj": 8,
+          "full_attention|self_attn.k_proj": 8,
+          "full_attention|self_attn.o_proj": 8,
+          "full_attention|self_attn.q_proj": 8,
+          "full_attention|self_attn.v_proj": 8,
+          "linear_attention|linear_attn.in_proj_a": 24,
+          "linear_attention|linear_attn.in_proj_b": 24,
+          "linear_attention|linear_attn.in_proj_qkv": 24,
+          "linear_attention|linear_attn.in_proj_z": 24,
+          "linear_attention|linear_attn.out_proj": 24,
+          "linear_attention|mlp.down_proj": 24,
+          "linear_attention|mlp.gate_proj": 24,
+          "linear_attention|mlp.up_proj": 24
+        },
+        "expected_by_r_shape_formula": {
+          "1": 2029056,
+          "2": 4058112,
+          "4": 8116224
+        },
+        "ranks": {
+          "1": {
+            "trainable_parameters": 2029056,
+            "lora_parameter_sum": 2029056,
+            "expected_from_shape_formula": 2029056,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 248,
+            "n_targeted_modules_requested": 248,
+            "n_lora_tensors": 496
+          },
+          "2": {
+            "trainable_parameters": 4058112,
+            "lora_parameter_sum": 4058112,
+            "expected_from_shape_formula": 4058112,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 248,
+            "n_targeted_modules_requested": 248,
+            "n_lora_tensors": 496
+          },
+          "4": {
+            "trainable_parameters": 8116224,
+            "lora_parameter_sum": 8116224,
+            "expected_from_shape_formula": 8116224,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 248,
+            "n_targeted_modules_requested": 248,
+            "n_lora_tensors": 496
+          }
+        }
+      },
+      "attention_full_plus_mlp": {
+        "n_modules": 128,
+        "layer_types_included": [
+          "full_attention",
+          "linear_attention"
+        ],
+        "blocks_included": [
+          "mlp",
+          "self_attn"
+        ],
+        "signature_counts": {
+          "full_attention|mlp.down_proj": 8,
+          "full_attention|mlp.gate_proj": 8,
+          "full_attention|mlp.up_proj": 8,
+          "full_attention|self_attn.k_proj": 8,
+          "full_attention|self_attn.o_proj": 8,
+          "full_attention|self_attn.q_proj": 8,
+          "full_attention|self_attn.v_proj": 8,
+          "linear_attention|mlp.down_proj": 24,
+          "linear_attention|mlp.gate_proj": 24,
+          "linear_attention|mlp.up_proj": 24
+        },
+        "expected_by_r_shape_formula": {
+          "1": 1327104,
+          "2": 2654208,
+          "4": 5308416
+        },
+        "ranks": {
+          "1": {
+            "trainable_parameters": 1327104,
+            "lora_parameter_sum": 1327104,
+            "expected_from_shape_formula": 1327104,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 128,
+            "n_targeted_modules_requested": 128,
+            "n_lora_tensors": 256
+          },
+          "2": {
+            "trainable_parameters": 2654208,
+            "lora_parameter_sum": 2654208,
+            "expected_from_shape_formula": 2654208,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 128,
+            "n_targeted_modules_requested": 128,
+            "n_lora_tensors": 256
+          },
+          "4": {
+            "trainable_parameters": 5308416,
+            "lora_parameter_sum": 5308416,
+            "expected_from_shape_formula": 5308416,
+            "matches_shape_formula": true,
+            "n_lora_layers_total": 248,
+            "n_targeted_named": 128,
+            "n_targeted_modules_requested": 128,
+            "n_lora_tensors": 256
+          }
+        }
+      }
+    }
+  },
+  "quantum_feature_map_adapter_counts": {
+    "formula": "n_qubits * (2 * width + 1 + 3 * layers) + width",
+    "source": "experiment/models.py (QuantumFeatureMapAdapter, _quantum_fm_dims)",
+    "counts": {
+      "n_qubits6_layers1": {
+        "width": 2560,
+        "n_qubits": 6,
+        "layers": 1,
+        "parameters": 33304,
+        "trainable_parameters": 33304
+      },
+      "n_qubits6_layers2": {
+        "width": 2560,
+        "n_qubits": 6,
+        "layers": 2,
+        "parameters": 33322,
+        "trainable_parameters": 33322
+      },
+      "experiment_dims_budget300_width44": [
+        300,
+        2,
+        13
+      ],
+      "experiment_dims_budget5000_width44": [
+        4178,
+        6,
+        200
+      ]
+    }
+  },
+  "final_nvidia_smi": {
+    "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 4247, 8151, 621.01, 0",
+    "stderr": "",
+    "returncode": 0
+  },
+  "wall_time_s": 33.71385729999997
+}
