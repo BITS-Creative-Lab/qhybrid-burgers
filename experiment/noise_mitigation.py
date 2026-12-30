@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import io
 import math
 import os
 import platform
@@ -42,10 +43,10 @@ from experiment import REPO_ROOT, RESULTS_DIR
 from experiment.data import DEFAULT_SPLIT_SIZES, load_all
 from experiment.models import (
     DEFAULT_BUDGET,
-    DEFAULT_LAYERS,
     DEFAULT_QUBITS,
     DEFAULT_WIDTH,
     BaseOperator,
+    _reshape_feature_map,
     build_feature_map_adapter,
     count_parameters,
     forward_with_adapter,
@@ -55,7 +56,7 @@ from experiment.models import (
     trainable_parameter_count,
 )
 from experiment.noise_channels import stochastic_depolarizing
-from experiment.train import _sha256_module, resolve_device
+from experiment.train import _load_checkpoint, _sha256_module, resolve_device
 
 # ---------------------------------------------------------------------------
 # Addendum 2 constants
@@ -89,7 +90,7 @@ def git_sha() -> str:
         return subprocess.check_output(
             ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
         ).strip()
-    except Exception:  # pragma: no cover - git may not be unavailable
+    except Exception:  # pragma: no cover - git may be unavailable
         return "unknown"
 
 
@@ -275,7 +276,9 @@ def wrapped_sim(adapter, p_eval: float, noise_seed: int, device, z_scale=None):
     original = adapter.sim
     sim = original
     if float(p_eval) > 0.0:
-        sim = StochasticPauliSimulator(sim, float(p_eval), _make_generator(device, noise_seed))
+        sim = StochasticPauliSimulator(
+            sim, float(p_eval), _make_generator(device, noise_seed)
+        )
     if z_scale is not None:
         sim = RescalingSimulator(sim, float(z_scale))
     adapter.sim = sim
@@ -336,7 +339,6 @@ def primary_config(base: BaseOperator, budget: float = DEFAULT_BUDGET) -> dict:
         "budget": float(budget),
         "distance_from_budget": float(abs(params - budget)),
         "pct_from_budget": float(abs(params - budget) / budget * 100.0),
-        "adapter": adapter,
     }
 
 
@@ -346,7 +348,7 @@ def a2_config(base: BaseOperator, budget: float = DEFAULT_BUDGET) -> dict:
     If the primary already has one layer, A2 instead removes one qubit.  The
     width (n_qubits) is otherwise kept unchanged, which for the primary
     configuration (2 qubits, 13 layers) lands within 5% of the budget.
-    Returns the A2 adapter plus a report of actual parameter counts.
+    Returns a report of actual parameter counts (without building an adapter).
     """
     primary = primary_config(base, budget=budget)
     n_qubits = primary["n_qubits"]
@@ -376,7 +378,6 @@ def a2_config(base: BaseOperator, budget: float = DEFAULT_BUDGET) -> dict:
         "distance_from_budget": float(abs(params - budget)),
         "pct_from_budget": float(abs(params - budget) / budget * 100.0),
         "within_5pct": bool(abs(params - budget) / budget <= 0.05),
-        "adapter": adapter,
     }
 
 
@@ -401,10 +402,19 @@ def least_squares_rescaling(z_noisy, z_noiseless) -> float:
     return float(numer / denom)
 
 
-def _z_expectations_on(adapter, angles, device):
-    """Pauli-Z expectations for ``angles`` using the adapter's own simulator."""
-    state = adapter.sim.run(angles, adapter.rotations)
-    return adapter.sim.z_expectations(state).detach().cpu().numpy()
+def _z_for_adapter(adapter, h, device, p_eval: float, noise_seed: int):
+    """Pauli-Z expectations of ``adapter`` on feature map ``h`` ([B, W, N]).
+
+    Mirrors the adapter's own forward: reshape the feature map pointwise,
+    encode, run the simulator, measure Z.  Noise/rescaling is applied through
+    ``wrapped_sim`` so the result matches what the adapter would produce.
+    """
+    x, b, n, w = _reshape_feature_map(h)
+    angles = adapter.encode(x)
+    with wrapped_sim(adapter, p_eval, noise_seed, device):
+        state = adapter.sim.run(angles, adapter.rotations)
+        z = adapter.sim.z_expectations(state)
+    return z.detach().cpu().numpy()
 
 
 def a3_rescaling_factors(
@@ -416,49 +426,42 @@ def a3_rescaling_factors(
     For each ``p_eval`` the scalar is the least-squares factor mapping the
     noisy Z expectations (at ``p_eval``, averaged over ``r_draws`` draws) to
     the noiseless Z expectations, computed on the TARGET validation split only.
-    Returns ``{p_eval_tag: factor}`` plus the raw per-draw arrays.
+    Returns ``{"factors": {p_eval_tag: factor}, "raw": {...}}``.
     """
     a0_adapter.eval()
     base.eval()
     u0_val, _ = _tensors(val_split, device)
-    dx = float(dx)
+
+    # Feature map of the frozen base on the whole validation split, batched.
+    base_features_batches = []
+    for start in range(0, u0_val.shape[0], int(eval_batch)):
+        batch = u0_val[start : start + int(eval_batch)]
+        with torch.no_grad():
+            h = base.features(batch)
+        base_features_batches.append(h)
+
+    # Noiseless Z reference (p = 0), shared by every p_eval.
+    z_noiseless_batches = []
+    for h in base_features_batches:
+        z_noiseless_batches.append(_z_for_adapter(a0_adapter, h, device, 0.0, 0))
+    z_noiseless = np.concatenate(z_noiseless_batches, axis=0)
+
     factors = {}
     raw = {}
     for p_eval in P_EVAL:
-        z_noiseless_list = []
-        z_noisy_list = []
-        # Noiseless reference (p = 0): same for every p_eval; reuse across them.
-        if p_eval == P_EVAL[0]:
-            z_noiseless_list = []
-            for start in range(0, u0_val.shape[0], int(eval_batch)):
-                batch = u0_val[start : start + int(eval_batch)]
-                pooled = F.adaptive_avg_pool1d(batch, a0_adapter.bins).mean(dim=1)
-                angles = a0_adapter.encode(pooled)
-                z = _z_expectations_on(a0_adapter, angles, device)
-                z_noiseless_list.append(z)
-            z_noiseless = np.concatenate(z_noiseless_list, axis=0)
+        z_noisy_draws = []
         for draw in range(int(r_draws)):
             noise_seed = derive_noise_seed(seed, p_eval, draw)
-            noisy_per_batch = []
-            noiseless_per_batch = []
-            for start in range(0, u0_val.shape[0], int(eval_batch)):
-                batch = u0_val[start : start + int(eval_batch)]
-                pooled = F.adaptive_avg_pool1d(batch, a0_adapter.bins).mean(dim=1)
-                angles = a0_adapter.encode(pooled)
-                with wrapped_sim(a0_adapter, p_eval, noise_seed, device):
-                    z_noisy_b = a0_adapter.sim.z_expectations(
-                        a0_adapter.sim.run(angles, a0_adapter.rotations)
-                    )
-                z_noiseless_b = a0_adapter.sim.z_expectations(
-                    a0_adapter.sim.run(angles, a0_adapter.rotations)
+            draw_batches = []
+            for h in base_features_batches:
+                draw_batches.append(
+                    _z_for_adapter(a0_adapter, h, device, p_eval, noise_seed)
                 )
-                noisy_per_batch.append(z_noisy_b.detach().cpu().numpy())
-                noiseless_per_batch.append(z_noiseless_b.detach().cpu().numpy())
-            z_noisy_list.append(np.concatenate(noisy_per_batch, axis=0))
-        z_noisy = np.mean(np.stack(z_noisy_list, axis=0), axis=0) if z_noisy_list else z_noiseless
-        factors[p_tag(p_eval)] = least_squares_rescaling(z_noisy, z_noiseless)
+            z_noisy_draws.append(np.concatenate(draw_batches, axis=0))
+        z_noisy_mean = np.mean(np.stack(z_noisy_draws, axis=0), axis=0)
+        factors[p_tag(p_eval)] = least_squares_rescaling(z_noisy_mean, z_noiseless)
         raw[p_tag(p_eval)] = {
-            "z_noisy_mean": z_noisy.tolist(),
+            "z_noisy_mean": z_noisy_mean.tolist(),
             "z_noiseless": z_noiseless.tolist(),
         }
     return {"factors": factors, "raw": raw}
@@ -469,7 +472,7 @@ def a3_rescaling_factors(
 # ---------------------------------------------------------------------------
 
 
-def load_target_data(config, device):
+def load_target_data(config: dict, device):
     return load_all(
         "target",
         sizes=config.get("sizes", dict(DEFAULT_SPLIT_SIZES)),
@@ -486,7 +489,8 @@ def record_path(out_dir: str, arm: str, seed: int) -> str:
 
 def checkpoint_path(out_dir: str, arm: str, seed: int) -> str:
     return os.path.join(
-        out_dir, DEFAULT_CHECKPOINT_SUBDIR, f"{MITIGATION_RECORD_PREFIX}{arm}_seed{int(seed)}.pt"
+        out_dir, DEFAULT_CHECKPOINT_SUBDIR,
+        f"{MITIGATION_RECORD_PREFIX}{arm}_seed{int(seed)}.pt",
     )
 
 
@@ -498,12 +502,6 @@ def save_checkpoint(adapter, out_dir: str, arm: str, seed: int) -> str | None:
     if os.path.exists(path):
         print(f"[skip] {path} already exists; not overwriting")
         return path
-    buffer = torch.utils._torchscript  # noqa: F841 (placeholder, see below)
-    del buffer
-    buf = torch.ByteBuffer() if hasattr(torch, "ByteBuffer") else None
-    del buf
-    import io
-
     buffer = io.BytesIO()
     torch.save(adapter.state_dict(), buffer)
     payload = buffer.getvalue()
@@ -514,23 +512,14 @@ def save_checkpoint(adapter, out_dir: str, arm: str, seed: int) -> str | None:
     return path
 
 
-def load_checkpoint_into_adapter(path: str, adapter_name: str, base, device, budget: float):
-    """Load a trained adapter ``state_dict`` onto a freshly built adapter."""
-    import torch
-
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"adapter checkpoint not found at {path}")
-    checkpoint = torch.load(path, map_location=device, weights_only=True)
-    state_dict = checkpoint["state_dict"] if isinstance(checkpoint, dict) and "state_dict" in checkpoint else checkpoint
-    adapter = build_feature_map_adapter(adapter_name, base, budget=budget)
-    adapter.load_state_dict(state_dict)
-    adapter.to(device)
-    adapter.eval()
-    adapter.requires_grad_(False)
-    return adapter
+def build_arm_adapter(arm: str, base, budget: float = DEFAULT_BUDGET):
+    """Build the adapter for an arm: primary config for A0/A1a/A1b/A3, A2 for A2."""
+    if arm == "A2":
+        return a2_config(base, budget=budget)["adapter"]
+    return build_feature_map_adapter("quantum_fm", base, budget=budget)
 
 
-def base_checkpoint_path(config) -> str:
+def base_checkpoint_path(config: dict) -> str:
     name = (
         f"base_w{int(config.get('width', DEFAULT_WIDTH))}"
         f"_m{int(config.get('modes', 12))}"
@@ -541,10 +530,8 @@ def base_checkpoint_path(config) -> str:
     return os.path.join(RESULTS_DIR, "checkpoints", name)
 
 
-def load_frozen_base(config, device, path: str | None = None) -> BaseOperator:
+def load_frozen_base(config: dict, device, path: str | None = None) -> BaseOperator:
     """Load the frozen base operator from its checkpoint."""
-    from experiment.train import _load_checkpoint
-
     path = path or base_checkpoint_path(config)
     if not os.path.exists(path):
         raise FileNotFoundError(f"base checkpoint not found at {path}")
@@ -561,8 +548,8 @@ def load_frozen_base(config, device, path: str | None = None) -> BaseOperator:
     return base
 
 
-def verify_base_checksum(base, device, label: str) -> str:
-    """Return the base checksum and raise if it does not match the pinned value."""
+def verify_base_checksum(base, label: str) -> str:
+    """Return the base checksum; raise if it does not match the pinned value."""
     checksum = _sha256_module(base)
     if checksum != BASE_CHECKPOINT_SHA256:
         raise RuntimeError(
@@ -572,4 +559,4 @@ def verify_base_checksum(base, device, label: str) -> str:
 
 
 if __name__ == "__main__":
-        print("noise_mitigation.py: importable module; see experiment/mitigation_run.py")
+    print("noise_mitigation.py: importable module; see experiment/mitigation_run.py")
