@@ -1,6 +1,6 @@
 # Pre-registration addendum 2: noise-mitigation study (exploratory)
 
-Date: [FILL IN]. Written before any mitigation arm below has been run. `experiment/PREREGISTRATION.md` and `experiment/PREREGISTRATION_ADDENDUM_1.md` are unchanged and still govern everything not listed here.
+Date: 2026-12-30. Written before any mitigation arm below has been run. `experiment/PREREGISTRATION.md` and `experiment/PREREGISTRATION_ADDENDUM_1.md` are unchanged and still govern everything not listed here.
 
 ## Status and disclosure
 
