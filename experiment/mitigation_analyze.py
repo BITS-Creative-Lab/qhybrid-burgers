@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 
 import numpy as np
 
-from experiment import REPO_ROOT, RESULTS_DIR
+from experiment import REPO_ROOT
 from experiment.analyze import bootstrap_ci
 from experiment.noise_mitigation import ARMS, P_EVAL, p_tag
 
@@ -40,8 +40,8 @@ N_RESAMPLES = 10_000
 RNG_SEED = 2026
 CI_LEVEL = 0.95
 MIN_SEEDS = 10
-DEFAULT_IN_DIR = os.path.join(RESULTS_DIR, "mitigation")
-DEFAULT_ANALYSIS = os.path.join(RESULTS_DIR, "exp", "real", "analysis.json")
+DEFAULT_IN_DIR = os.path.join(REPO_ROOT, "results", "mitigation")
+DEFAULT_ANALYSIS = os.path.join(REPO_ROOT, "results", "exp", "real", "analysis.json")
 DEFAULT_OUT = os.path.join(DEFAULT_IN_DIR, "analysis.json")
 RECORD_PREFIX = "mitigation_"
 

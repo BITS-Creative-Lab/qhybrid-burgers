@@ -72,7 +72,7 @@ DEFAULT_BUDGET = 300.0
 BASE_CHECKPOINT_SHA256 = (
     "e18705c8227f272a8c595486ae6515f5eb28cf340c7ddc912f72bd01190109a4"
 )
-DEFAULT_OUT_DIR = os.path.join(RESULTS_DIR, "mitigation")
+DEFAULT_OUT_DIR = os.path.join(REPO_ROOT, "results", "mitigation")
 DEFAULT_CHECKPOINT_SUBDIR = "checkpoints"
 
 MITIGATION_RECORD_PREFIX = "mitigation_"

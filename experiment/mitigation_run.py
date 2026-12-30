@@ -78,9 +78,8 @@ from experiment.noise_mitigation import (
     record_path,
     save_checkpoint,
     verify_base_checksum,
-    _sha256_module,
 )
-from experiment.train import _load_checkpoint, _sample_order, resolve_device
+from experiment.train import _load_checkpoint, _sample_order, _sha256_module, resolve_device
 
 LEARNING_LRS = tuple(LR_GRID)
 DEFAULT_CHECKPOINT_SUBDIR = "checkpoints"
@@ -254,7 +253,6 @@ def run_arm_seed(arm: str, seed: int, config: dict, out_dir: str, device) -> dic
 
     p_train = {"A0": 0.0, "A1a": 1e-3, "A1b": 1e-2, "A2": 0.0}.get(arm, 0.0)
 
-    wall_parts = []
     record_template = {
         "git_sha": git_sha(),
         "config": full_config,
