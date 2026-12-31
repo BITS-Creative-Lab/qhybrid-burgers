@@ -44,7 +44,7 @@ With `q`, `a` and `c` the per-seed shock-region relative L2 of `quantum_fm`, `qu
 **GO** if and only if all of these hold:
 
 1. The 95% paired-bootstrap CI for mean `D_classical` lies strictly below zero (10,000 resamples over seeds, RNG seed 2026, as in Addendum 1).
-2. `Gain >= 0.10`. The 10% bar is proposed; the guides may set it at 0.05 when they sign.
+2. `Gain >= 0.10`. The 10% bar is the GO bar. The guides may change it only when they sign, before any confirmatory run. `Gain` is always reported against both 0.05 and 0.10.
 3. The 95% paired-bootstrap CI for mean `D_ablated` lies strictly below zero, **and** a one-sample t-test of `D_ablated` against zero gives two-sided p < 0.05.
 4. All 60 confirmatory records exist, every base check passed, and no seed was dropped or rerun after its test evaluation.
 
@@ -54,7 +54,7 @@ With `q`, `a` and `c` the per-seed shock-region relative L2 of `quantum_fm`, `qu
 
 Two cases are written down now so they cannot be argued later:
 
-- **Weak signal:** checks 1 and 3 hold but `Gain` is between 0.05 and 0.10. This counts as NO-GO. It is reported as a weak signal, and a narrow follow-up happens only if the guides ask for one. This case exists only while the Gain bar is 0.10; if the guides set the bar at 0.05 the band is empty.
+- **Weak signal:** checks 1 and 3 hold but `Gain` is between 0.05 and 0.10. This counts as NO-GO. It is reported as a weak signal, and a narrow follow-up happens only if the guides ask for one. The 0.05 to 0.10 tier is always reported.
 - **No entanglement effect:** checks 1 and 2 hold but check 3 fails. This counts as NO-GO. The result is reported as "a 300-parameter circuit adapter beats these classical adapters, but entanglement is not shown to matter".
 
 Seeds 0..9 for comparison: `Gain` = 0.068, `D_ablated` p about 0.07. Under this rule they would be NO-GO, because checks 2 and 3 fail. They are not the weak-signal case, which needs check 3 to hold.
