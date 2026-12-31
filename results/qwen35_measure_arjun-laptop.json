@@ -1,0 +1,98 @@
+{
+  "task": "143",
+  "worker": "arjun-laptop",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "git_sha": "efcedd5164a0e4ed6348d7ad65381d177a7c13ad",
+  "git_branch": "task/143-arjun-laptop",
+  "date_local": "2026-12-30 16:35:20",
+  "config": {
+    "quantization": "4bit",
+    "bitsandbytes": {
+      "load_in_4bit": true,
+      "load_in_8bit": false,
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": true,
+      "bnb_4bit_compute_dtype": "bfloat16"
+    },
+    "device_map": {
+      "": 0
+    },
+    "prompt": "The quick brown fox jumps over the lazy dog.",
+    "use_cache": false,
+    "lora_counting": {
+      "lora_alpha": "r (does not change parameter count)",
+      "lora_dropout": 0.0,
+      "bias": "none",
+      "ranks": [
+        1,
+        2,
+        4
+      ],
+      "target_modules_regex": "exact fullmatch names of text-decoder Linear/Linear4bit modules"
+    }
+  },
+  "seeds": {
+    "torch_manual_seed": 0
+  },
+  "versions": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.11.0+cu128",
+    "torch_cuda": "12.8",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.16.0",
+    "huggingface_hub": "2.8.0"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "gpu_before": {
+      "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 920, 8151, 621.01, 8",
+      "stderr": "",
+      "returncode": 0
+    },
+    "torch_cuda_available": true,
+    "torch_device_count": 1,
+    "torch_device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "torch_device_total_memory_bytes": 8518369280
+  },
+  "status": "error",
+  "tokenizer": {
+    "load_time_s": 0.7455752000000757,
+    "class": "Qwen3_5Tokenizer",
+    "vocab_size": 248044,
+    "prompt_ids": [
+      760,
+      3841,
+      13477,
+      37550,
+      33075,
+      888,
+      279,
+      15217,
+      5388,
+      13
+    ],
+    "n_tokens": 10
+  },
+  "error": {
+    "stage": "model_load",
+    "type": "ModuleNotFoundError",
+    "message": "No module named 'triton'",
+    "traceback": "Traceback (most recent call last):\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.run_qwen\\measure_qwen35_4b.py\", line 234, in main\n    model = Qwen3_5ForConditionalGeneration.from_pretrained(model_id, **kwargs)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\transformers\\modeling_utils.py\", line 4496, in from_pretrained\n    model.set_use_kernels(use_kernels, kernel_config, kernels_mode, device_map)\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\transformers\\modeling_utils.py\", line 3922, in set_use_kernels\n    kernelize(self, device_map=device_map)\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\transformers\\utils\\generic.py\", line 341, in wrapper\n    return fn(*args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\transformers\\integrations\\hub_kernels.py\", line 569, in kernelize\n    _kernels_kernelize(model, device=used_device, mode=used_mode, use_fallback=KernelizeFallback.ALL)\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\layer\\kernelize.py\", line 273, in kernelize\n    kernelize_layer(\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\layer\\layer.py\", line 690, in kernelize_layer\n    layer = _get_layer_memoize(repo, module_class)\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\layer\\layer.py\", line 822, in _get_layer_memoize\n    layer = repo.load()\n            ^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\layer\\layer.py\", line 148, in load\n    kernel = get_kernel(\n             ^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\load.py\", line 194, in get_kernel\n    return get_kernel_with_resolver(\n           ^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\load.py\", line 123, in get_kernel_with_resolver\n    return tree_only_local.load()\n           ^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\deps.py\", line 69, in load\n    return _import_from_path(self.location.variant_path, repo_info=repo_info, deps=deps)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\importer.py\", line 141, in _import_from_path\n    module = _import_from_path_uncached(variant_path, metadata, deps, repo_info)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.venv-qwen\\Lib\\site-packages\\kernels\\_internals\\importer.py\", line 243, in _import_from_path_uncached\n    spec.loader.exec_module(module)  # type: ignore\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen importlib._bootstrap_external>\", line 999, in exec_module\n  File \"<frozen importlib._bootstrap>\", line 488, in _call_with_frames_removed\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\__init__.py\", line 5, in <module>\n    from . import layers\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\layers.py\", line 3, in <module>\n    from .modules.fused_norm_gate import rms_norm_gated\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\modules\\__init__.py\", line 13, in <module>\n    from ..modules.causal_conv1d import ShortConvolution\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\modules\\causal_conv1d\\__init__.py\", line 8, in <module>\n    from ...backends import GluonBackend\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\backends.py\", line 22, in <module>\n    from .utils import find_spec_cached, has_usable_nvcc\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\utils\\__init__.py\", line 8, in <module>\n    from ..utils.decorators import (\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\utils\\decorators.py\", line 22, in <module>\n    from ..utils.env import FLA_DISABLE_TENSOR_CACHE, FLA_TENSOR_CACHE_SIZE\n  File \"C:\\Users\\pband\\council-work\\issue-143-arjun-laptop\\.hf_cache_qwen\\hub\\kernels--kernels-community--fla\\snapshots\\14c59d36abbf3a0762d10ea79f0d796bbfc436e2\\build\\torch-cuda\\utils\\env.py\", line 20, in <module>\n    import triton\nModuleNotFoundError: No module named 'triton'\nwhile importing kernel 'fla', variant 'torch-cuda' (kernels-community/fla, revision: 14c59d36abbf3a0762d10ea79f0d796bbfc436e2)\n",
+    "cuda_memory_allocated": 3302098432,
+    "cuda_max_memory_allocated": 3324461056,
+    "nvidia_smi": {
+      "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 4227, 8151, 621.01, 8",
+      "stderr": "",
+      "returncode": 0
+    }
+  },
+  "final_nvidia_smi": {
+    "raw": "NVIDIA GeForce RTX 5060 Laptop GPU, 4227, 8151, 621.01, 8",
+    "stderr": "",
+    "returncode": 0
+  },
+  "wall_time_s": 74.45923670000002
+}
