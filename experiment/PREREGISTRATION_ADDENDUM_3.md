@@ -17,7 +17,7 @@ The seeds 0..9 result meets the Addendum 1 rule, but four things make it too wea
 3. **The learning-rate grid is too narrow.** 49 of 50 adapter runs chose 3e-3, the largest value in the grid, so every adapter may be under-trained at 500 steps.
 4. **Seeds 0..4 and 5..9 ran on different GPUs and torch versions** (RTX 4060 / torch 2.6.0 and RTX 5050 / torch 2.14.1).
 
-On the checkpoint hash: `BASE_CHECKPOINT_SHA256` (`e18705c8...`) is computed by `_sha256_module`, a hash over the loaded state-dict tensors, while `53eaef74...` is the sha256 of the `.pt` file's bytes. These are different quantities, which probably explains the open item in `docs/GO_NOGO_DECISION.md`. Task 1 below confirms this.
+On the checkpoint hash: `BASE_CHECKPOINT_SHA256` (`e18705c8...`) is computed by `_sha256_module`, a hash over the loaded state-dict tensors, while `53eaef74...` is the sha256 of the `.pt` file's bytes. These are different quantities, which explains why the two values differ (`results/REPORT_module_hash_prady-laptop.md`, PR #154, run with torch 2.6.0 on CPU and GPU; `results/REPORT_checkpoint_hash_trace_prady-laptop.md`, PR #152). Why `e18705c8...` was registered rather than the file hash is still not established.
 
 ## Fixed before any confirmatory run
 
@@ -71,7 +71,7 @@ These thresholds are decision criteria, not targets to optimise.
 
 ## Implementation tasks (each a separate issue, done and merged before sign-off)
 
-1. **Checkpoint hash.** Load the base file, compute `_sha256_module` and the file sha256, and confirm they match the two hashes above. Report the result and change no code.
+1. **Checkpoint hash.** PR #154 did this on one machine with torch 2.6.0. On the machine used for the confirmatory run, load the base file, compute `_sha256_module` and the file sha256, and confirm they match the two hashes above. Report the machine, torch version and result, and change no code.
 2. **Confirm split.** Add the `confirm_test` split (256 samples, seed 204) to `experiment/data.py` as a new entry. Do not change existing splits. Add a test that it does not overlap the existing splits. Generate nothing on `confirm_test` beyond the cache.
 3. **Grids.** Add `--lrs` and `--steps-grid` options to `experiment/real_run.py`. The defaults stay as they are today, so the seeds 0..9 behaviour is unchanged. Add tests.
 4. **Analysis.** Write `experiment/analyze_confirm.py`, implementing checks 1 to 4 exactly as written, with a test on synthetic records covering GO, NO-GO, weak signal, no entanglement effect and INCONCLUSIVE. Numpy and the standard library only. If the t-test needs scipy, compute the Student t distribution in code and test it against known values.
