@@ -54,10 +54,10 @@ With `q`, `a` and `c` the per-seed shock-region relative L2 of `quantum_fm`, `qu
 
 Two cases are written down now so they cannot be argued later:
 
-- **Weak signal:** checks 1 and 3 hold but `Gain` is between 0.05 and 0.10. This counts as NO-GO. It is reported as a weak signal, and a narrow follow-up happens only if the guides ask for one.
+- **Weak signal:** checks 1 and 3 hold but `Gain` is between 0.05 and 0.10. This counts as NO-GO. It is reported as a weak signal, and a narrow follow-up happens only if the guides ask for one. This case exists only while the Gain bar is 0.10; if the guides set the bar at 0.05 the band is empty.
 - **No entanglement effect:** checks 1 and 2 hold but check 3 fails. This counts as NO-GO. The result is reported as "a 300-parameter circuit adapter beats these classical adapters, but entanglement is not shown to matter".
 
-Seeds 0..9 for comparison: `Gain` = 0.068, `D_ablated` p about 0.07. Under this rule they would be a weak signal, so NO-GO.
+Seeds 0..9 for comparison: `Gain` = 0.068, `D_ablated` p about 0.07. Under this rule they would be NO-GO, because checks 2 and 3 fail. They are not the weak-signal case, which needs check 3 to hold.
 
 ## Rules for worker agents
 
