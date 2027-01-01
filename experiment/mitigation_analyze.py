@@ -126,13 +126,18 @@ def analyze(in_dir: str, seeds, analysis_path: str, out: str, allow_partial: boo
     gain = {arm: [] for arm in ARMS}
     margin = {arm: [] for arm in ARMS}
 
-    # A0 degradation is needed for every arm's Gain.
-    degradation_a0 = {}
+    p_eval_tags = [p_tag(p) for p in P_EVAL]
+    degradation = {arm: {tag: [] for tag in p_eval_tags} for arm in ARMS}
+    gain = {arm: {tag: [] for tag in p_eval_tags} for arm in ARMS}
+    margin = {arm: {tag: [] for tag in p_eval_tags} for arm in ARMS}
+
+    # A0 degradation at every preregistered p is needed for every arm's Gain.
+    degradation_a0 = {seed: {} for seed in seeds}
     for seed in seeds:
         record_a0, _ = load_record(in_dir, "A0", seed)
         e0_a0 = _e(record_a0, 0.0)
-        e1_a0 = _e(record_a0, 1e-2)
-        degradation_a0[seed] = e1_a0 - e0_a0
+        for p in P_EVAL:
+            degradation_a0[seed][p_tag(p)] = _e(record_a0, p) - e0_a0
 
     for seed in seeds:
         bc = best_classical[seed]
@@ -140,50 +145,69 @@ def analyze(in_dir: str, seeds, analysis_path: str, out: str, allow_partial: boo
         for arm in ARMS:
             record, _ = load_record(in_dir, arm, seed)
             e0 = _e(record, 0.0)
-            e1 = _e(record, 1e-2)
-            deg = e1 - e0
-            g = deg - degradation_a0[seed]
-            m = e1 - bc
-            entry[arm] = {
-                "E0": e0,
-                "E_1e-2": e1,
-                "Degradation": deg,
-                "Gain": g,
-                "Margin": m,
-            }
-            degradation[arm].append(deg)
-            gain[arm].append(g)
-            margin[arm].append(m)
+            arm_entry = {}
+            for p in P_EVAL:
+                tag = p_tag(p)
+                e_p = _e(record, p)
+                deg_p = e_p - e0
+                g_p = deg_p - degradation_a0[seed][tag]
+                m_p = e_p - bc
+                arm_entry[tag] = {
+                    "E": e_p,
+                    "Degradation": deg_p,
+                    "Gain": g_p,
+                    "Margin": m_p,
+                }
+            entry[arm] = arm_entry
+            for p in P_EVAL:
+                tag = p_tag(p)
+                degradation[arm][tag].append(arm_entry[tag]["Degradation"])
+                gain[arm][tag].append(arm_entry[tag]["Gain"])
+                margin[arm][tag].append(arm_entry[tag]["Margin"])
         per_seed[seed] = entry
 
     summary = {}
     for arm in ARMS:
-        gain_lo, gain_hi = bootstrap_ci(
-            np.asarray(gain[arm], dtype=np.float64),
-            n_resamples=N_RESAMPLES, rng_seed=RNG_SEED,
-        )
-        margin_lo, margin_hi = bootstrap_ci(
-            np.asarray(margin[arm], dtype=np.float64),
-            n_resamples=N_RESAMPLES, rng_seed=RNG_SEED,
-        )
-        deg_lo, deg_hi = bootstrap_ci(
-            np.asarray(degradation[arm], dtype=np.float64),
-            n_resamples=N_RESAMPLES, rng_seed=RNG_SEED,
-        )
-        summary[arm] = {
-            "Degradation": {
-                "mean": float(np.mean(degradation[arm])),
-                "ci": [deg_lo, deg_hi],
-            },
-            "Gain": {
-                "mean": float(np.mean(gain[arm])),
-                "ci": [gain_lo, gain_hi],
-            },
-            "Margin": {
-                "mean": float(np.mean(margin[arm])),
-                "ci": [margin_lo, margin_hi],
-            },
-        }
+        summary[arm] = {}
+        for tag in p_eval_tags:
+            g_lo, g_hi = bootstrap_ci(
+                np.asarray(gain[arm][tag], dtype=np.float64),
+                n_resamples=N_RESAMPLES, rng_seed=RNG_SEED,
+            )
+            m_lo, m_hi = bootstrap_ci(
+                np.asarray(margin[arm][tag], dtype=np.float64),
+                n_resamples=N_RESAMPLES, rng_seed=RNG_SEED,
+            )
+            d_lo, d_hi = bootstrap_ci(
+                np.asarray(degradation[arm][tag], dtype=np.float64),
+                n_resamples=N_RESAMPLES, rng_seed=RNG_SEED,
+            )
+            summary[arm][tag] = {
+                "Degradation": {
+                    "mean": float(np.mean(degradation[arm][tag])),
+                    "ci": [d_lo, d_hi],
+                },
+                "Gain": {
+                    "mean": float(np.mean(gain[arm][tag])),
+                    "ci": [g_lo, g_hi],
+                },
+                "Margin": {
+                    "mean": float(np.mean(margin[arm][tag])),
+                    "ci": [m_lo, m_hi],
+                },
+            }
+
+    # Read the number of draws from the records (each record's config carries
+    # r_draws); never hardcode it.
+    r_draws = None
+    for seed in seeds:
+        record0, _ = load_record(in_dir, "A0", seed)
+        value = record0.get("config", {}).get("r_draws")
+        if value is not None:
+            r_draws = int(value)
+            break
+    if r_draws is None:
+        r_draws = int(R_DRAWS)
 
     result = {
         "schema": "mitigation_analyze-1",
@@ -201,7 +225,7 @@ def analyze(in_dir: str, seeds, analysis_path: str, out: str, allow_partial: boo
             "ci_level": CI_LEVEL,
         },
         "p_eval": [float(p) for p in P_EVAL],
-        "r_draws": 5,
+        "r_draws": int(r_draws),
         "per_seed": per_seed,
         "summary": summary,
     }
@@ -210,6 +234,9 @@ def analyze(in_dir: str, seeds, analysis_path: str, out: str, allow_partial: boo
     out_dir = os.path.dirname(out_path)
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
+    if os.path.exists(out_path):
+        print(f"[skip] {out_path} already exists; not overwriting")
+        return result
     with open(out_path, "w", encoding="utf-8") as handle:
         json.dump(result, handle, indent=2)
 
@@ -225,21 +252,26 @@ def _format_table(result: dict) -> str:
         f"  exploratory: {result['exploratory']}",
         f"  bootstrap: {result['bootstrap']['n_resamples']} resamples, "
         f"RNG seed {result['bootstrap']['rng_seed']}, 95% percentile CI",
+        f"  p_eval: {[float(p) for p in P_EVAL]}",
+        f"  r_draws: {result['r_draws']}",
         "",
-        "  arm   Degradation mean [CI]     Gain mean [CI]         Margin mean [CI]",
+        "  arm   p       Degradation mean [CI]     Gain mean [CI]         Margin mean [CI]",
     ]
     for arm in result["arms"]:
         s = result["summary"][arm]
-        d = s["Degradation"]; g = s["Gain"]; m = s["Margin"]
-        lines.append(
-            "  {:<4} {:+.6f} [{:+.6f},{:+.6f}]  {:+.6f} [{:+.6f},{:+.6f}]  "
-            "{:+.6f} [{:+.6f},{:+.6f}]".format(
-                arm,
-                d["mean"], d["ci"][0], d["ci"][1],
-                g["mean"], g["ci"][0], g["ci"][1],
-                m["mean"], m["ci"][0], m["ci"][1],
+        for tag in [p_tag(p) for p in P_EVAL]:
+            d = s[tag]["Degradation"]
+            g = s[tag]["Gain"]
+            m = s[tag]["Margin"]
+            lines.append(
+                "  {:<4} {:<6} {:+.6f} [{:+.6f},{:+.6f}]  {:+.6f} [{:+.6f},{:+.6f}]  "
+                "{:+.6f} [{:+.6f},{:+.6f}]".format(
+                    arm, tag,
+                    d["mean"], d["ci"][0], d["ci"][1],
+                    g["mean"], g["ci"][0], g["ci"][1],
+                    m["mean"], m["ci"][0], m["ci"][1],
+                )
             )
-        )
     return "\n".join(lines)
 
 

@@ -270,16 +270,18 @@ class NoiseMitigationTests(unittest.TestCase):
     # --- record resume / no-overwrite behaviour --------------------------
 
     def test_records_are_never_overwritten(self):
+        from experiment.mitigation_run import _write_record
+
         with tempfile.TemporaryDirectory() as tmp:
             first = {"marker": "first", "value": 1}
-            path = _write_record_tmp(tmp, "A0", 0, first)
+            path = _write_record(tmp, "A0", 0, first)
             self.assertEqual(path, record_path(tmp, "A0", 0))
             with open(path, "rb") as handle:
                 before = handle.read()
             mtime_before = os.path.getmtime(path)
 
             second = {"marker": "second", "value": 2}
-            path_again = _write_record_tmp(tmp, "A0", 0, second)
+            path_again = _write_record(tmp, "A0", 0, second)
             self.assertEqual(path_again, path)
             with open(path, "rb") as handle:
                 after = handle.read()
@@ -287,22 +289,46 @@ class NoiseMitigationTests(unittest.TestCase):
             self.assertEqual(os.path.getmtime(path), mtime_before)
             self.assertEqual(os.listdir(tmp), [os.path.basename(path)])
 
-            other_path = _write_record_tmp(tmp, "A0", 1, second)
+            other_path = _write_record(tmp, "A0", 1, second)
             self.assertNotEqual(other_path, path)
             self.assertEqual(len(os.listdir(tmp)), 2)
 
 
-def _write_record_tmp(out_dir, arm, seed, record):
-    """Local atomic write that never overwrites (mirrors mitigation_run._write_record)."""
-    os.makedirs(out_dir, exist_ok=True)
-    path = record_path(out_dir, arm, seed)
-    if os.path.exists(path):
-        return path
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as handle:
-        json.dump(record, handle, indent=2)
-    os.replace(tmp, path)
-    return path
+@unittest.skipUnless(HAVE_TORCH, "torch is required for noise-mitigation tests")
+class A3FallbackTests(unittest.TestCase):
+    """A3 must never train its own A0 fallback."""
+
+    def test_a3_fails_when_a0_checkpoint_missing(self):
+        from experiment.mitigation_run import run_arm_seed
+        from experiment.noise_mitigation import BASE_CHECKPOINT_SHA256
+
+        config = {
+            "n": GRID_N, "t_end": 1.0, "dt": 1e-3,
+            "sizes": {"train": 4, "val": 2, "test": 2},
+            "steps": 2, "batch_size": 2, "lr": 1e-3, "weight_decay": 0.0,
+            "budget": TINY_BUDGET, "n_qubits": 2, "layers": 1,
+            "safety_fraction": 0.25, "device": "auto",
+            "eval_batch": 2, "width": 8, "modes": 4, "blocks": 3,
+            "base_steps": 400, "base_batch": 2, "base_lr": 1e-3, "base_seed": 0,
+            "cache_dir": None, "results_dir": None, "subdir": "",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = os.path.join(tmp, "mitigation")
+            os.makedirs(out_dir, exist_ok=True)
+            # No A0 checkpoint present: A3 must fail with a clear error, never
+            # train its own A0 fallback at a fixed LR.  The base checkpoint is
+            # not needed for this branch, so stub it out.
+            from types import SimpleNamespace
+            with mock.patch(
+                "experiment.mitigation_run.load_frozen_base",
+                return_value=SimpleNamespace(),
+            ), mock.patch(
+                "experiment.mitigation_run.verify_base_checksum",
+                return_value=BASE_CHECKPOINT_SHA256,
+            ):
+                with self.assertRaises(FileNotFoundError) as raised:
+                    run_arm_seed("A3", 0, config, out_dir, torch.device("cpu"))
+            self.assertIn("never trains a fallback A0", str(raised.exception))
 
 
 @unittest.skipUnless(HAVE_TORCH, "torch is required for noise-mitigation tests")
@@ -333,6 +359,59 @@ class MitigationRunResumeTests(unittest.TestCase):
             out = run_arm_seed("A0", 3, config, out_dir, torch.device("cpu"))
             self.assertEqual(out, record)
             self.assertEqual(open(path, "rb").read(), before)
+
+
+@unittest.skipUnless(HAVE_TORCH, "torch is required for noise-mitigation tests")
+class MitigationAnalyzeTests(unittest.TestCase):
+    """The real analyzer reports metrics at every preregistered p and never overwrites."""
+
+    def _synth_record(self, out_dir, arm, seed, values, r_draws=7):
+        record = {"e": {p_tag(p): float(values[p]) for p in P_EVAL},
+                  "config": {"r_draws": int(r_draws)}}
+        path = record_path(out_dir, arm, seed)
+        os.makedirs(out_dir, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(record, handle)
+        return path
+
+    def test_analyzer_reports_every_p_eval_reads_r_draws_no_overwrite(self):
+        from experiment.mitigation_analyze import analyze
+
+        with tempfile.TemporaryDirectory() as tmp:
+            in_dir = os.path.join(tmp, "mitigation")
+            analysis_path = os.path.join(tmp, "analysis.json")
+            with open(analysis_path, "w") as handle:
+                json.dump({"per_seed": [
+                    {"seed": 0, "best_classical": 0.5},
+                    {"seed": 1, "best_classical": 0.5},
+                ]}, handle)
+            seeds = [0, 1]
+            for seed in seeds:
+                for arm in ARMS:
+                    values = {p: 0.1 + 0.01 * ARMS.index(arm)
+                                    + 0.02 * list(P_EVAL).index(p)
+                              for p in P_EVAL}
+                    self._synth_record(in_dir, arm, seed, values, r_draws=7)
+            out = os.path.join(in_dir, "analysis.json")
+            result = analyze(in_dir, seeds, analysis_path, out, allow_partial=True)
+            # r_draws read from the records, not hardcoded to 5.
+            self.assertEqual(result["r_draws"], 7)
+            # metrics reported at every preregistered p, not only p=1e-2.
+            expected_tags = {p_tag(p) for p in P_EVAL}
+            for seed in seeds:
+                for arm in ARMS:
+                    entry = result["per_seed"][seed][arm]
+                    self.assertEqual(set(entry.keys()), expected_tags)
+                    for tag in expected_tags:
+                        for key in ("E", "Degradation", "Gain", "Margin"):
+                            self.assertIn(key, entry[tag])
+            for arm in ARMS:
+                self.assertEqual(set(result["summary"][arm].keys()), expected_tags)
+            # does not overwrite existing output.
+            mtime_before = os.path.getmtime(out)
+            result2 = analyze(in_dir, seeds, analysis_path, out, allow_partial=True)
+            self.assertEqual(os.path.getmtime(out), mtime_before)
+            self.assertEqual(result2["r_draws"], 7)
 
 
 if __name__ == "__main__":
