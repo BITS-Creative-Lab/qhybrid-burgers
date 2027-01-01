@@ -1,0 +1,644 @@
+{
+  "task": "149",
+  "worker": "arjun-laptop",
+  "model_id": "Qwen/Qwen3.5-4B",
+  "git_sha": "8b604b41c36ac2090174650ae0b30aba412fb4f5",
+  "git_branch": "task/149-arjun-laptop",
+  "date_local": "2026-12-30 17:10:26",
+  "config": {
+    "quantization": "4bit nf4 bitsandbytes (loaded only for PEFT LoRA parameter counting; no forward pass)",
+    "bitsandbytes": {
+      "load_in_4bit": true,
+      "bnb_4bit_quant_type": "nf4",
+      "bnb_4bit_use_double_quant": true,
+      "bnb_4bit_compute_dtype": "bfloat16"
+    },
+    "device_map": {
+      "": 0
+    },
+    "use_kernels": false,
+    "lora_formula": "rank * (in_features + out_features) per targeted module; base frozen; bias=none",
+    "lora_alpha": "r",
+    "lora_dropout": 0.0,
+    "bias": "none",
+    "ranks": [
+      1,
+      2,
+      4
+    ],
+    "target_33322": 33322,
+    "within_10pct_rule": "abs(params - 33322) <= 0.10 * 33322",
+    "shapes_from": "results/REPORT_qwen35_measure_arjun-laptop.md on branch task/143-arjun-laptop",
+    "shapes": {
+      "self_attn.q_proj": {
+        "in_features": 2560,
+        "out_features": 8192
+      },
+      "self_attn.k_proj": {
+        "in_features": 2560,
+        "out_features": 1024
+      },
+      "self_attn.v_proj": {
+        "in_features": 2560,
+        "out_features": 1024
+      },
+      "self_attn.o_proj": {
+        "in_features": 4096,
+        "out_features": 2560
+      },
+      "linear_attn.in_proj_qkv": {
+        "in_features": 2560,
+        "out_features": 8192
+      },
+      "linear_attn.in_proj_z": {
+        "in_features": 2560,
+        "out_features": 4096
+      },
+      "linear_attn.in_proj_a": {
+        "in_features": 2560,
+        "out_features": 32
+      },
+      "linear_attn.in_proj_b": {
+        "in_features": 2560,
+        "out_features": 32
+      },
+      "linear_attn.out_proj": {
+        "in_features": 4096,
+        "out_features": 2560
+      },
+      "mlp.gate_proj": {
+        "in_features": 2560,
+        "out_features": 9216
+      },
+      "mlp.up_proj": {
+        "in_features": 2560,
+        "out_features": 9216
+      },
+      "mlp.down_proj": {
+        "in_features": 9216,
+        "out_features": 2560
+      }
+    },
+    "layer_types_pattern": "8x(linear_attention, linear_attention, linear_attention, full_attention)",
+    "full_attention_layers_1based": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32
+    ],
+    "linear_attention_layers_1based": [
+      1,
+      2,
+      3,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      13,
+      14,
+      15,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23,
+      25,
+      26,
+      27,
+      29,
+      30,
+      31
+    ],
+    "csv_path": "results\\lora_param_options_arjun-laptop.csv",
+    "reuse_environment": "..\\issue-143-arjun-laptop\\.venv-qwen (read-only)",
+    "reuse_cache": "..\\issue-143-arjun-laptop\\.hf_cache_qwen (read-only, local_files_only=True, offline)"
+  },
+  "seeds": {
+    "torch_manual_seed": 0
+  },
+  "versions": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "torch": "2.11.0+cu128",
+    "torch_cuda": "12.8",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "bitsandbytes": "0.51.0",
+    "accelerate": "1.16.0",
+    "huggingface_hub": "2.8.0"
+  },
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "gpu_before": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.used,memory.free,memory.total,driver_version,utilization.gpu",
+        "--format=csv,noheader,nounits"
+      ],
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 5060 Laptop GPU, 1159, 6741, 8151, 621.01, 8",
+      "stderr": ""
+    },
+    "torch_cuda_available": true,
+    "torch_device_count": 1,
+    "torch_device_name": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "torch_device_total_memory_bytes": 8518369280
+  },
+  "status": "success",
+  "n_csv_rows": 486,
+  "target_set_row_counts": {
+    "a": 36,
+    "b": 36,
+    "c": 27,
+    "d": 6,
+    "e": 381
+  },
+  "csv_rows_within_10pct": 32,
+  "quantum_feature_map_adapter_counts": {
+    "source": "experiment/models.py QuantumFeatureMapAdapter (imported real class)",
+    "width": 2560,
+    "formula": "n_qubits * (2 * width + 1 + 3 * layers) + width",
+    "counts": [
+      {
+        "width": 2560,
+        "n_qubits": 2,
+        "layers": 1,
+        "budget_arg": null,
+        "count_parameters": 12808,
+        "trainable_parameters": 12808,
+        "formula_result": 12808,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 2,
+        "layers": 2,
+        "budget_arg": null,
+        "count_parameters": 12814,
+        "trainable_parameters": 12814,
+        "formula_result": 12814,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 2,
+        "layers": 4,
+        "budget_arg": null,
+        "count_parameters": 12826,
+        "trainable_parameters": 12826,
+        "formula_result": 12826,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 4,
+        "layers": 1,
+        "budget_arg": null,
+        "count_parameters": 23056,
+        "trainable_parameters": 23056,
+        "formula_result": 23056,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 4,
+        "layers": 2,
+        "budget_arg": null,
+        "count_parameters": 23068,
+        "trainable_parameters": 23068,
+        "formula_result": 23068,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 4,
+        "layers": 4,
+        "budget_arg": null,
+        "count_parameters": 23092,
+        "trainable_parameters": 23092,
+        "formula_result": 23092,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 6,
+        "layers": 1,
+        "budget_arg": null,
+        "count_parameters": 33304,
+        "trainable_parameters": 33304,
+        "formula_result": 33304,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 6,
+        "layers": 2,
+        "budget_arg": null,
+        "count_parameters": 33322,
+        "trainable_parameters": 33322,
+        "formula_result": 33322,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 6,
+        "layers": 4,
+        "budget_arg": null,
+        "count_parameters": 33358,
+        "trainable_parameters": 33358,
+        "formula_result": 33358,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 8,
+        "layers": 1,
+        "budget_arg": null,
+        "count_parameters": 43552,
+        "trainable_parameters": 43552,
+        "formula_result": 43552,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 8,
+        "layers": 2,
+        "budget_arg": null,
+        "count_parameters": 43576,
+        "trainable_parameters": 43576,
+        "formula_result": 43576,
+        "matches_formula": true
+      },
+      {
+        "width": 2560,
+        "n_qubits": 8,
+        "layers": 4,
+        "budget_arg": null,
+        "count_parameters": 43624,
+        "trainable_parameters": 43624,
+        "formula_result": 43624,
+        "matches_formula": true
+      }
+    ],
+    "all_match_formula": true
+  },
+  "peft_verification": {
+    "model_load_time_s": 16.957720099999733,
+    "cuda_memory_allocated_after_load": 3302098432,
+    "cuda_max_memory_allocated_after_load": 3324461056,
+    "nvidia_smi_after_load": {
+      "cmd": [
+        "nvidia-smi",
+        "--query-gpu=name,memory.used,memory.free,memory.total,driver_version,utilization.gpu",
+        "--format=csv,noheader,nounits"
+      ],
+      "returncode": 0,
+      "stdout": "NVIDIA GeForce RTX 5060 Laptop GPU, 4462, 3438, 8151, 621.01, 15",
+      "stderr": ""
+    },
+    "loaded_module_shape_summary": [
+      {
+        "block": "linear_attn",
+        "leaf": "in_proj_a",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 32,
+        "count": 24
+      },
+      {
+        "block": "linear_attn",
+        "leaf": "in_proj_b",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 32,
+        "count": 24
+      },
+      {
+        "block": "linear_attn",
+        "leaf": "in_proj_qkv",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 8192,
+        "count": 24
+      },
+      {
+        "block": "linear_attn",
+        "leaf": "in_proj_z",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 4096,
+        "count": 24
+      },
+      {
+        "block": "linear_attn",
+        "leaf": "out_proj",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 4096,
+        "out_features": 2560,
+        "count": 24
+      },
+      {
+        "block": "mlp",
+        "leaf": "down_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 9216,
+        "out_features": 2560,
+        "count": 8
+      },
+      {
+        "block": "mlp",
+        "leaf": "down_proj",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 9216,
+        "out_features": 2560,
+        "count": 24
+      },
+      {
+        "block": "mlp",
+        "leaf": "gate_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 9216,
+        "count": 8
+      },
+      {
+        "block": "mlp",
+        "leaf": "gate_proj",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 9216,
+        "count": 24
+      },
+      {
+        "block": "mlp",
+        "leaf": "up_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 9216,
+        "count": 8
+      },
+      {
+        "block": "mlp",
+        "leaf": "up_proj",
+        "layer_type": "linear_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 9216,
+        "count": 24
+      },
+      {
+        "block": "self_attn",
+        "leaf": "k_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 1024,
+        "count": 8
+      },
+      {
+        "block": "self_attn",
+        "leaf": "o_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 4096,
+        "out_features": 2560,
+        "count": 8
+      },
+      {
+        "block": "self_attn",
+        "leaf": "q_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 8192,
+        "count": 8
+      },
+      {
+        "block": "self_attn",
+        "leaf": "v_proj",
+        "layer_type": "full_attention",
+        "class": "Linear4bit",
+        "in_features": 2560,
+        "out_features": 1024,
+        "count": 8
+      }
+    ],
+    "loaded_module_total_matched": 248,
+    "shape_mismatches_vs_report": [],
+    "verification_results": [
+      {
+        "label": "a_q_proj_full_all_r1",
+        "status": "success",
+        "option_id": "a001",
+        "target_set": "a",
+        "description": "self_attn.q_proj only across all layers where it exists (8 modules)",
+        "rank": 1,
+        "module_count": 8,
+        "expected_from_formula": 86016,
+        "actual_trainable_parameters": 86016,
+        "lora_parameter_sum": 86016,
+        "matches_formula": true,
+        "n_lora_layers_total": 8,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 16
+      },
+      {
+        "label": "a_o_proj_full_all_r1",
+        "status": "success",
+        "option_id": "a010",
+        "target_set": "a",
+        "description": "self_attn.o_proj only across all layers where it exists (8 modules)",
+        "rank": 1,
+        "module_count": 8,
+        "expected_from_formula": 53248,
+        "actual_trainable_parameters": 53248,
+        "lora_parameter_sum": 53248,
+        "matches_formula": true,
+        "n_lora_layers_total": 16,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 16
+      },
+      {
+        "label": "a_down_proj_all32_r1",
+        "status": "success",
+        "option_id": "a034",
+        "target_set": "a",
+        "description": "mlp.down_proj only across all layers where it exists (32 modules)",
+        "rank": 1,
+        "module_count": 32,
+        "expected_from_formula": 376832,
+        "actual_trainable_parameters": 376832,
+        "lora_parameter_sum": 376832,
+        "matches_formula": true,
+        "n_lora_layers_total": 48,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 64
+      },
+      {
+        "label": "b_gate_proj_full8_r1",
+        "status": "success",
+        "option_id": "b028",
+        "target_set": "b",
+        "description": "mlp.gate_proj only on the 8 full-attention layers (8 modules)",
+        "rank": 1,
+        "module_count": 8,
+        "expected_from_formula": 94208,
+        "actual_trainable_parameters": 94208,
+        "lora_parameter_sum": 94208,
+        "matches_formula": true,
+        "n_lora_layers_total": 56,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 16
+      },
+      {
+        "label": "c_layer4_all_r1",
+        "status": "success",
+        "option_id": "c007",
+        "target_set": "c",
+        "description": "all projections (attention + MLP) of layer 4 (full-attention layer)",
+        "rank": 1,
+        "module_count": 7,
+        "expected_from_formula": 59904,
+        "actual_trainable_parameters": 59904,
+        "lora_parameter_sum": 59904,
+        "matches_formula": true,
+        "n_lora_layers_total": 59,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 14
+      },
+      {
+        "label": "c_layer1_all_r1",
+        "status": "success",
+        "option_id": "c016",
+        "target_set": "c",
+        "description": "all projections (attention + MLP) of layer 1 (linear-attention layer)",
+        "rank": 1,
+        "module_count": 8,
+        "expected_from_formula": 64576,
+        "actual_trainable_parameters": 64576,
+        "lora_parameter_sum": 64576,
+        "matches_formula": true,
+        "n_lora_layers_total": 66,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 16
+      },
+      {
+        "label": "d_final2_attn_r1",
+        "status": "success",
+        "option_id": "d001",
+        "target_set": "d",
+        "description": "all attention projections of final 2 layers (layers 31-32)",
+        "rank": 1,
+        "module_count": 9,
+        "expected_from_formula": 53824,
+        "actual_trainable_parameters": 53824,
+        "lora_parameter_sum": 53824,
+        "matches_formula": true,
+        "n_lora_layers_total": 73,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 18
+      },
+      {
+        "label": "e_o_proj_final5_full_r1",
+        "status": "success",
+        "option_id": "e058",
+        "target_set": "e",
+        "description": "self_attn.o_proj only on final 5 of 8 full-attention layers",
+        "rank": 1,
+        "module_count": 5,
+        "expected_from_formula": 33280,
+        "actual_trainable_parameters": 33280,
+        "lora_parameter_sum": 33280,
+        "matches_formula": true,
+        "n_lora_layers_total": 73,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 10
+      },
+      {
+        "label": "e_mlp3_final1_r1",
+        "status": "option_not_found",
+        "matches": 0,
+        "substring": "all 3 MLP projections on final 1 of 32 layers"
+      },
+      {
+        "label": "e_in_proj_b_final13_linear_r1",
+        "status": "success",
+        "option_id": "e179",
+        "target_set": "e",
+        "description": "linear_attn.in_proj_b only on final 13 of 24 linear-attention layers",
+        "rank": 1,
+        "module_count": 13,
+        "expected_from_formula": 33696,
+        "actual_trainable_parameters": 33696,
+        "lora_parameter_sum": 33696,
+        "matches_formula": true,
+        "n_lora_layers_total": 85,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 26
+      },
+      {
+        "label": "c_layer1_attn_r2",
+        "status": "success",
+        "option_id": "c011",
+        "target_set": "c",
+        "description": "linear-attention projections only of layer 1 (linear-attention layer)",
+        "rank": 2,
+        "module_count": 5,
+        "expected_from_formula": 58496,
+        "actual_trainable_parameters": 58496,
+        "lora_parameter_sum": 58496,
+        "matches_formula": true,
+        "n_lora_layers_total": 85,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 10
+      },
+      {
+        "label": "e_qkv_final2_full_r1",
+        "status": "success",
+        "option_id": "e348",
+        "target_set": "e",
+        "description": "self_attn.q_proj+self_attn.k_proj+self_attn.v_proj on final 2 of 8 full-attention layers",
+        "rank": 1,
+        "module_count": 6,
+        "expected_from_formula": 35840,
+        "actual_trainable_parameters": 35840,
+        "lora_parameter_sum": 35840,
+        "matches_formula": true,
+        "n_lora_layers_total": 87,
+        "n_targeted_wrapped_layers": 0,
+        "n_lora_tensors": 12
+      }
+    ],
+    "verification_all_matched": false
+  },
+  "cuda_memory_allocated_end": 2020680192,
+  "cuda_max_memory_allocated_end": 3324461056,
+  "nvidia_smi_end": {
+    "cmd": [
+      "nvidia-smi",
+      "--query-gpu=name,memory.used,memory.free,memory.total,driver_version,utilization.gpu",
+      "--format=csv,noheader,nounits"
+    ],
+    "returncode": 0,
+    "stdout": "NVIDIA GeForce RTX 5060 Laptop GPU, 4461, 3439, 8151, 621.01, 8",
+    "stderr": ""
+  },
+  "wall_time_s": 25.04304430000002
+}
